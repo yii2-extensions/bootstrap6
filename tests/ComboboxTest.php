@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace yii2\extensions\bootstrap6\tests;
 
-use PHPUnit\Framework\Attributes\{Group, TestWith};
+use PHPUnit\Framework\Attributes\Group;
 use UIAwesome\Html\Svg\{Path, Svg};
 use Yii;
 use yii\base\InvalidConfigException;
@@ -32,76 +32,6 @@ final class ComboboxTest extends TestCase
     </svg>
     HTML;
     private const string IMPORT = 'import("/assets/js/bootstrap.bundle.js").then((bootstrap) => { ';
-
-    /**
-     * @param array<string, mixed>|false $clientOptions Plugin options, or `false` for data-API initialization.
-     */
-    #[TestWith([[]])]
-    #[TestWith([false])]
-    #[TestWith([['name' => null]])]
-    public function testRegisterInputAttributes(array|false $clientOptions): void
-    {
-        $this->mockWebApplication();
-
-        Combobox::widget(
-            [
-                'name' => 'option',
-                'items' => ['1' => 'One'],
-                'clientOptions' => $clientOptions,
-                'options' => ['id' => 'choice'],
-            ],
-        );
-
-        $code = <<<JS
-        const toggle = document.getElementById("choice");
-        const sync = () => {
-            const input = bootstrap.Combobox.getInstance(toggle)?._hiddenInput;
-            if (!input) {
-                return;
-            }
-            input.disabled = toggle.disabled;
-            const form = toggle.getAttribute('form');
-            if (form === null) {
-                input.removeAttribute('form');
-            } else {
-                input.setAttribute('form', form);
-            }
-        };
-        let parent = toggle.parentElement;
-        const observe = () => {
-            observer.observe(toggle, {attributes: true, attributeFilter: ['disabled', 'form']});
-            if (parent) {
-                observer.observe(parent, {childList: true});
-            }
-        };
-        const observer = new MutationObserver(() => {
-            if (toggle.parentElement !== parent) {
-                observer.disconnect();
-                parent = toggle.parentElement;
-                if (!parent) {
-                    return;
-                }
-                observe();
-            }
-            sync();
-        });
-        observe();
-        sync();
-        JS;
-
-        self::assertSame(
-            self::IMPORT . $code . ' });',
-            self::registeredJs(self::webView(), 'choice-input'),
-            'Input synchronization must release removed toggles and follow the current instance and parent.',
-        );
-
-        if ($clientOptions === false) {
-            self::assertNull(
-                self::registeredJs(self::webView(), 'choice-plugin'),
-                'Synchronizing the submitted control must not force explicit plugin initialization.',
-            );
-        }
-    }
 
     public function testRegisterPluginAssetWithDefaultInitialization(): void
     {
@@ -177,6 +107,24 @@ final class ComboboxTest extends TestCase
             HTML,
             Combobox::widget(['name' => 'option', 'items' => ['1' => 'One'], 'check' => true]),
             'Container icons must replace the defaults and receive the structural classes.',
+        );
+    }
+
+    public function testRenderHiddenInputIsOverridable(): void
+    {
+        $this->mockWebApplication();
+
+        $combobox = new class (['name' => 'option', 'items' => ['1' => 'One'], 'multiple' => true]) extends Combobox {
+            protected function renderHiddenInput(): string
+            {
+                return '<hidden>' . parent::renderHiddenInput() . '</hidden>';
+            }
+        };
+
+        self::assertStringStartsWith(
+            '<hidden><input type="hidden" name="option" value=""></hidden>',
+            $combobox->run(),
+            'Subclass must be able to decorate the hidden input.',
         );
     }
 
@@ -296,6 +244,30 @@ final class ComboboxTest extends TestCase
         );
     }
 
+    public function testRenderMultipleHiddenInputCopiesDisabledAndForm(): void
+    {
+        $this->mockWebApplication();
+
+        $user = new User();
+
+        self::assertStringStartsWith(
+            <<<HTML
+            <input type="hidden" name="User[username]" value="" form="f1" disabled>
+            <button type="button" id="user-username" class="form-control combobox-toggle" form="f1" disabled data-bs-toggle="combobox" data-bs-name="User[username][]" data-bs-multiple="true">
+            HTML,
+            Combobox::widget(
+                [
+                    'model' => $user,
+                    'attribute' => 'username',
+                    'items' => ['1' => 'One'],
+                    'multiple' => true,
+                    'options' => ['disabled' => true, 'form' => 'f1'],
+                ],
+            ),
+            'Empty hidden input must be disabled and bound to the form.',
+        );
+    }
+
     public function testRenderMultipleWithCheckAndArrayValue(): void
     {
         $this->mockWebApplication();
@@ -305,7 +277,8 @@ final class ComboboxTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <button type="button" id="w0" class="form-control combobox-toggle" data-bs-toggle="combobox" data-bs-name="skills" data-bs-multiple="true"><span class="combobox-value">CSS</span>
+            <input type="hidden" name="skills" value="">
+            <button type="button" id="w0" class="form-control combobox-toggle" data-bs-toggle="combobox" data-bs-name="skills[]" data-bs-multiple="true"><span class="combobox-value">CSS</span>
             {$caret}</button>
             <div class="menu">
             <button type="button" class="menu-item" data-bs-value="1">HTML

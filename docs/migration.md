@@ -6,7 +6,7 @@ so expect markup changes in custom views as well as in widget calls. Read the up
 
 > [!IMPORTANT]
 >
-> Bootstrap 6 is an alpha (`6.0.0-alpha.1`) and drops browsers below Chrome/Edge 130, Firefox 132, and Safari 18. Keep
+> Bootstrap 6 is an alpha (`6.0.0-alpha.2`) and drops browsers below Chrome/Edge 130, Firefox 132, and Safari 18. Keep
 > `yii2-bootstrap5` for applications that must support older browsers.
 
 ## Migration sequence
@@ -22,7 +22,7 @@ so expect markup changes in custom views as well as in widget calls. Read the up
 ```bash
 composer remove yiisoft/yii2-bootstrap5
 composer config allow-plugins.php-forge/foxy true
-composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.1
+composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.2
 ```
 
 Replace the namespace `yii\bootstrap5\` with `yii2\extensions\bootstrap6\` in every `use` statement and configuration

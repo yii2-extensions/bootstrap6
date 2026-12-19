@@ -33,7 +33,6 @@ trait BootstrapWidgetTrait
         'Alert',
         'Button',
         'Carousel',
-        'Chips',
         'Collapse',
         'Combobox',
         'Datepicker',

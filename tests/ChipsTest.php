@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace yii2\extensions\bootstrap6\tests;
 
 use PHPUnit\Framework\Attributes\Group;
-use yii\base\Model;
+use yii\base\{InvalidConfigException, Model};
 use yii2\extensions\bootstrap6\asset\BootstrapPluginAsset;
 use yii2\extensions\bootstrap6\Chips;
+use yii2\extensions\bootstrap6\exception\Message;
 use yii2\extensions\bootstrap6\tests\support\stub\User;
 use yii2\extensions\bootstrap6\tests\support\TestCase;
 
 /**
- * Unit tests for {@see Chips} container, chip and input rendering, data attributes, and value synchronization.
+ * Unit tests for {@see Chips} hidden input, container, text input and menu rendering, data attributes, and plugin
+ * registration.
  */
 #[Group('widget')]
 final class ChipsTest extends TestCase
@@ -31,7 +33,7 @@ final class ChipsTest extends TestCase
             'Plugin bundle must be registered for the data API.',
         );
         self::assertSame(
-            self::IMPORT . 'bootstrap.Chips.getOrCreateInstance(document.getElementById("w0-chips"), {}); });',
+            self::IMPORT . 'bootstrap.Combobox.getOrCreateInstance(document.getElementById("w0-chips"), {}); });',
             self::registeredJs(self::webView(), 'w0-chips-plugin'),
             'Default initialization must also support fragments inserted after page load.',
         );
@@ -44,8 +46,8 @@ final class ChipsTest extends TestCase
         Chips::widget(
             [
                 'name' => 'tags',
-                'clientOptions' => ['dismissIcon' => 'x'],
-                'clientEvents' => ['add.bs.chips' => 'onAdd'],
+                'clientOptions' => ['searchNormalize' => true],
+                'clientEvents' => ['change.bs.combobox' => 'onChange'],
             ],
         );
 
@@ -53,32 +55,15 @@ final class ChipsTest extends TestCase
 
         self::assertSame(
             <<<JS
-            {$import}bootstrap.Chips.getOrCreateInstance(document.getElementById("w0-chips"), {"dismissIcon":"x"}); });
+            {$import}bootstrap.Combobox.getOrCreateInstance(document.getElementById("w0-chips"), {"searchNormalize":true}); });
             JS,
             self::registeredJs(self::webView(), 'w0-chips-plugin'),
             'Plugin must target the container.',
         );
         self::assertSame(
-            'document.getElementById("w0-chips").addEventListener("add.bs.chips", onAdd);',
+            'document.getElementById("w0-chips").addEventListener("change.bs.combobox", onChange);',
             self::registeredJs(self::webView(), 'w0-chips-events'),
             'Events must be attached to the container.',
-        );
-    }
-
-    public function testRegisterSyncScript(): void
-    {
-        $this->mockWebApplication();
-
-        Chips::widget(['name' => 'tags', 'separator' => ';']);
-
-        self::assertSame(
-            <<<JS
-            document.getElementById("w0-chips").addEventListener("change.bs.chips", (event) => {
-                document.getElementById("w0-value").value = event.values.join(";");
-            });
-            JS,
-            self::registeredJs(self::webView(), 'w0-chips-sync'),
-            'Hidden input must follow the chip values.',
         );
     }
 
@@ -88,10 +73,12 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <div id="w0-chips" class="chip-input" data-bs-chips>
-            <span class="chip">a</span>
-            <input type="text" id="w0" class="form-ghost" form="f1" disabled>
-            <input type="hidden" id="w0-value" name="tags" value="a" form="f1" disabled>
+            <input type="hidden" name="tags" value="" form="f1" disabled>
+            <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
+            <input type="text" id="w0" class="form-ghost combobox-input" form="f1" disabled>
+            </div>
+            <div class="menu">
+            <button type="button" class="menu-item selected" data-bs-value="a" aria-selected="true">a</button>
             </div>
             HTML,
             Chips::widget(['name' => 'tags', 'options' => ['disabled' => true, 'form' => 'f1'], 'value' => 'a']),
@@ -104,10 +91,12 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <div id="user-username-chips" class="chip-input" data-bs-chips>
-            <span class="chip">a</span>
-            <input type="text" id="user-username" class="form-ghost" disabled>
-            <input type="hidden" id="user-username-value" name="User[username]" value="a" disabled>
+            <input type="hidden" name="User[username]" value="" disabled>
+            <div id="user-username-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="User[username][]" data-bs-multiple="true" data-bs-allow-custom="true">
+            <input type="text" id="user-username" class="form-ghost combobox-input" disabled>
+            </div>
+            <div class="menu">
+            <button type="button" class="menu-item selected" data-bs-value="a" aria-selected="true">a</button>
             </div>
             HTML,
             Chips::widget(['model' => $user, 'attribute' => 'username', 'options' => ['disabled' => true]]),
@@ -115,10 +104,12 @@ final class ChipsTest extends TestCase
         );
         self::assertSameHtml(
             <<<HTML
-            <div id="w1-chips" class="chip-input" data-bs-chips>
-            <span class="chip">a</span>
-            <input type="text" id="w1" class="form-ghost">
-            <input type="hidden" id="w1-value" name="tags" value="a">
+            <input type="hidden" name="tags" value="">
+            <div id="w1-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
+            <input type="text" id="w1" class="form-ghost combobox-input">
+            </div>
+            <div class="menu">
+            <button type="button" class="menu-item selected" data-bs-value="a" aria-selected="true">a</button>
             </div>
             HTML,
             Chips::widget(['name' => 'tags', 'options' => ['disabled' => false], 'value' => 'a']),
@@ -126,21 +117,33 @@ final class ChipsTest extends TestCase
         );
     }
 
-    public function testRenderHiddenInputIsOverridable(): void
+    public function testRenderMethodsAreOverridable(): void
     {
         $this->mockWebApplication();
 
         $chips = new class (['name' => 'tags', 'value' => 'a']) extends Chips {
-            protected function renderHiddenInput(string $id, string $value): string
+            protected function renderHiddenInput(): string
             {
-                return '<hidden>' . parent::renderHiddenInput($id, $value) . '</hidden>';
+                return '<hidden>' . parent::renderHiddenInput() . '</hidden>';
+            }
+
+            protected function renderMenu(array $values): string
+            {
+                return '<menu>' . implode(',', $values) . '</menu>';
             }
         };
 
-        self::assertStringContainsString(
-            '<hidden><input type="hidden" id="w0-value" name="tags" value="a"></hidden>',
-            $chips->run(),
+        $html = $chips->run();
+
+        self::assertStringStartsWith(
+            '<hidden><input type="hidden" name="tags" value=""></hidden>',
+            $html,
             'Subclass must be able to decorate the hidden input.',
+        );
+        self::assertStringEndsWith(
+            '<menu>a</menu>',
+            $html,
+            'Subclass must be able to replace the menu.',
         );
     }
 
@@ -153,10 +156,12 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <div id="w0-chips" class="chip-input" data-bs-chips>
-            <span class="chip">value</span>
-            <input type="text" id="w0" class="form-ghost">
-            <input type="hidden" id="w0-value" name="tags" value="value">
+            <input type="hidden" name="tags" value="">
+            <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
+            <input type="text" id="w0" class="form-ghost combobox-input">
+            </div>
+            <div class="menu">
+            <button type="button" class="menu-item selected" data-bs-value="value" aria-selected="true">value</button>
             </div>
             HTML,
             Chips::widget(['model' => $user, 'name' => 'tags', 'value' => 'value']),
@@ -184,54 +189,47 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <div id="tags" class="theme-primary chip-input" data-bs-chips data-bs-separator=";" data-bs-allow-duplicates="true" data-bs-max-chips="5" data-bs-dismissible="false" data-bs-create-on-blur="true">
-            <span class="chip">a, b</span>
-            <span class="chip">c</span>
-            <input type="text" id="w0" class="form-ghost" placeholder="Add tag">
-            <input type="hidden" id="w0-value" name="tags" value="a, b;c">
+            <input type="hidden" name="tags" value="">
+            <div id="tags" class="theme-primary combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true" data-bs-separator=";" data-bs-max-items="5" data-bs-create-on-blur="true">
+            <input type="text" id="w0" class="form-ghost combobox-input" placeholder="Add tag">
+            </div>
+            <div class="menu" aria-label="Tags">
+            <button type="button" class="menu-item selected" data-bs-value="a, b" aria-selected="true">a, b</button>
+            <button type="button" class="menu-item selected" data-bs-value="c" aria-selected="true">c</button>
             </div>
             HTML,
             Chips::widget(
                 [
                     'name' => 'tags',
-                    'value' => ' a, b ;; c ',
+                    'value' => ' a, b ;; c ;c',
                     'separator' => ';',
-                    'allowDuplicates' => true,
-                    'maxChips' => 5,
-                    'dismissible' => false,
+                    'maxItems' => 5,
                     'createOnBlur' => true,
                     'placeholder' => 'Add tag',
                     'containerOptions' => ['id' => 'tags', 'class' => 'theme-primary'],
+                    'menuOptions' => ['aria-label' => 'Tags'],
                 ],
             ),
-            'Every option must be emitted as its data attribute.',
+            'Every option must be emitted as its data attribute, with unique trimmed values.',
         );
     }
 
-    public function testRenderWithDisabledSeparator(): void
+    public function testRenderWithEmptySeparator(): void
     {
         $this->mockWebApplication();
 
         self::assertSameHtml(
             <<<HTML
-            <div id="w0-chips" class="chip-input" data-bs-chips data-bs-separator="" data-bs-allow-duplicates="false" data-bs-dismissible="true" data-bs-create-on-blur="false">
-            <span class="chip">a</span>
-            <span class="chip">b</span>
-            <input type="text" id="w0" class="form-ghost">
-            <input type="hidden" id="w0-value" name="tags" value="a,b">
+            <input type="hidden" name="tags" value="">
+            <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true" data-bs-create-on-blur="false">
+            <input type="text" id="w0" class="form-ghost combobox-input">
+            </div>
+            <div class="menu">
+            <button type="button" class="menu-item selected" data-bs-value="a,b" aria-selected="true">a,b</button>
             </div>
             HTML,
-            Chips::widget(
-                [
-                    'name' => 'tags',
-                    'value' => 'a,b',
-                    'separator' => '',
-                    'allowDuplicates' => false,
-                    'dismissible' => true,
-                    'createOnBlur' => false,
-                ],
-            ),
-            'Empty separator must disable creation and join values with a comma.',
+            Chips::widget(['name' => 'tags', 'value' => 'a,b', 'separator' => '', 'createOnBlur' => false]),
+            'Empty separator must be omitted and leave a string value whole.',
         );
     }
 
@@ -240,9 +238,20 @@ final class ChipsTest extends TestCase
         $this->mockWebApplication();
 
         self::assertStringContainsString(
-            '<span class="chip">5</span>',
+            '<button type="button" class="menu-item selected" data-bs-value="7" aria-selected="true">7</button>',
+            Chips::widget(['name' => 'tags', 'value' => 7, 'separator' => ',']),
+            'Scalar value must be split as a string.',
+        );
+        self::assertStringContainsString(
+            'data-bs-max-items="1"',
+            Chips::widget(['name' => 'tags', 'value' => 5, 'maxItems' => 1]),
+            'Single value limit must be accepted.',
+        );
+
+        self::assertStringContainsString(
+            '<button type="button" class="menu-item selected" data-bs-value="5" aria-selected="true">5</button>',
             Chips::widget(['name' => 'tags', 'value' => 5]),
-            'Scalar value must render a single chip.',
+            'Scalar value must render a single item.',
         );
     }
 
@@ -264,12 +273,14 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <div id="tags-input-chips" class="chip-input" data-bs-chips>
-            <span class="chip">JavaScript</span>
-            <span class="chip">&lt;b&gt;</span>
-            <span class="chip">5</span>
-            <input type="text" id="tags-input" class="form-ghost" placeholder="Custom">
-            <input type="hidden" id="tags-input-value" name="Post[tags]" value="JavaScript,&lt;b&gt;,5">
+            <input type="hidden" name="Post[tags]" value="">
+            <div id="tags-input-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="Post[tags][]" data-bs-multiple="true" data-bs-allow-custom="true">
+            <input type="text" id="tags-input" class="form-ghost combobox-input" placeholder="Custom">
+            </div>
+            <div class="menu">
+            <button type="button" class="menu-item selected" data-bs-value="JavaScript" aria-selected="true">JavaScript</button>
+            <button type="button" class="menu-item selected" data-bs-value="&lt;b&gt;" aria-selected="true">&lt;b&gt;</button>
+            <button type="button" class="menu-item selected" data-bs-value="5" aria-selected="true">5</button>
             </div>
             HTML,
             Chips::widget(
@@ -280,29 +291,7 @@ final class ChipsTest extends TestCase
                     'placeholder' => 'Ignored',
                 ],
             ),
-            'Array value must render one chip per scalar item.',
-        );
-    }
-
-    public function testRenderWithModelStringValue(): void
-    {
-        $this->mockWebApplication();
-
-        $user = new User();
-
-        $user->username = 'React,<i>Vue</i>';
-
-        self::assertSameHtml(
-            <<<HTML
-            <div id="user-username-chips" class="chip-input" data-bs-chips>
-            <span class="chip">React</span>
-            <span class="chip"><i>Vue</i></span>
-            <input type="text" id="user-username" class="form-ghost">
-            <input type="hidden" id="user-username-value" name="User[username]" value="React,&lt;i&gt;Vue&lt;/i&gt;">
-            </div>
-            HTML,
-            Chips::widget(['model' => $user, 'attribute' => 'username', 'encodeLabels' => false]),
-            'Model string must be split into raw chips.',
+            'Array value must render one encoded item per scalar value.',
         );
     }
 
@@ -312,13 +301,26 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <div id="w0-chips" class="chip-input" data-bs-chips>
-            <input type="text" id="w0" class="form-ghost">
-            <input type="hidden" id="w0-value" name="tags" value="">
+            <input type="hidden" name="tags" value="">
+            <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
+            <input type="text" id="w0" class="form-ghost combobox-input">
             </div>
+            <div class="menu"></div>
             HTML,
             Chips::widget(['name' => 'tags']),
             'Missing value must render the empty state.',
         );
+    }
+
+    public function testThrowInvalidConfigExceptionWhenMaxItemsIsNotPositive(): void
+    {
+        $this->mockWebApplication();
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage(
+            Message::INVALID_VALUE->getMessage(0, 'maxItems', 'a positive integer or null'),
+        );
+
+        new Chips(['name' => 'tags', 'maxItems' => 0]);
     }
 }

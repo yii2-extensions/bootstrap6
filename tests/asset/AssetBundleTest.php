@@ -34,7 +34,7 @@ use function substr;
 #[Group('asset')]
 final class AssetBundleTest extends TestCase
 {
-    private const string CDN_BASE = 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1';
+    private const string CDN_BASE = 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2';
 
     public function testApplicationConfigurationWinsOverRegisterWith(): void
     {
@@ -104,7 +104,7 @@ final class AssetBundleTest extends TestCase
         $bundle = new BootstrapAsset(['cdn' => true, 'cdnUrl' => 'https://unpkg.com/']);
 
         self::assertSame(
-            ['https://unpkg.com/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.css'],
+            ['https://unpkg.com/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.css'],
             $bundle->css,
             'Custom CDN must be joined with a single slash.',
         );

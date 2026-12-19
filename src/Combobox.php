@@ -7,9 +7,6 @@ namespace yii2\extensions\bootstrap6;
 use Stringable;
 use Yii;
 use yii\base\{InvalidConfigException, Model};
-use yii\helpers\Json;
-use yii\web\View;
-use yii2\extensions\bootstrap6\asset\BootstrapPluginAsset;
 use yii2\extensions\bootstrap6\enum\Placement;
 use yii2\extensions\bootstrap6\exception\Message;
 
@@ -22,9 +19,10 @@ use function is_string;
 /**
  * Renders a Bootstrap combobox: a `.combobox-toggle` button followed by a `.menu` of selectable items.
  *
- * The plugin submits the selection through a hidden input that it creates from `data-bs-name`, so the toggle
- * carries the input name of the model attribute or {@see $name}. Multiple selections are submitted as a
- * comma-separated list.
+ * The plugin submits the selection through hidden inputs that it creates from `data-bs-name`, so the toggle
+ * carries the input name of the model attribute or {@see $name}. With {@see $multiple}, the name ends in `[]` and
+ * the plugin submits one field per selected value, so the server receives an array; an empty hidden input rendered
+ * before the toggle submits `''` when nothing is selected.
  *
  * @see https://getbootstrap.com/docs/6.0/forms/combobox/
  */
@@ -112,8 +110,8 @@ class Combobox extends InputWidget
     }
 
     /**
-     * Returns the toggle button followed by the menu, and registers the `Combobox` plugin with the script that
-     * keeps its generated hidden input in sync with the `disabled` and `form` attributes of the toggle.
+     * Returns the toggle button followed by the menu, preceded by the empty hidden input when {@see $multiple} is
+     * `true`, and registers the `Combobox` plugin.
      *
      * @throws InvalidConfigException if {@see $placement} is not a {@see Placement} value, optionally
      * breakpoint-prefixed.
@@ -123,7 +121,6 @@ class Combobox extends InputWidget
     public function run(): string
     {
         $this->registerPlugin('Combobox', true);
-        $this->registerInputAttributes();
 
         $icons = Yii::createObject(IconSet::class);
 
@@ -135,7 +132,29 @@ class Combobox extends InputWidget
 
         $selected = $this->selectedValues();
 
-        return $this->renderToggle($selected) . "\n" . $this->renderMenu($selected);
+        $html = $this->renderToggle($selected) . "\n" . $this->renderMenu($selected);
+
+        return $this->multiple ? $this->renderHiddenInput() . "\n" . $html : $html;
+    }
+
+    /**
+     * Renders the hidden input that submits `''` when {@see $multiple} is `true` and nothing is selected.
+     *
+     * The hidden input copies the `disabled` and `form` attributes of the toggle, so a disabled field submits
+     * nothing.
+     *
+     * @return string Hidden input markup rendered before the toggle.
+     */
+    protected function renderHiddenInput(): string
+    {
+        return Html::hiddenInput(
+            $this->inputName(),
+            '',
+            [
+                'disabled' => $this->options['disabled'] ?? null,
+                'form' => $this->options['form'] ?? null,
+            ],
+        );
     }
 
     /**
@@ -240,7 +259,7 @@ class Combobox extends InputWidget
 
         $options['type'] = 'button';
         $options['data-bs-toggle'] = 'combobox';
-        $options['data-bs-name'] = $this->inputName();
+        $options['data-bs-name'] = $this->multiple ? "{$this->inputName()}[]" : $this->inputName();
 
         if ($this->placeholder !== '') {
             $options['data-bs-placeholder'] = $this->placeholder;
@@ -276,7 +295,7 @@ class Combobox extends InputWidget
     }
 
     /**
-     * Returns the name of the hidden input the plugin creates.
+     * Returns the name of the model attribute input or {@see $name}, without the `[]` suffix.
      *
      * @return string Model-derived input name, or the configured name.
      */
@@ -287,59 +306,6 @@ class Combobox extends InputWidget
         }
 
         return (string) $this->name;
-    }
-
-    /**
-     * Keeps the plugin-generated input associated with the toggle's form and disabled state.
-     */
-    private function registerInputAttributes(): void
-    {
-        $view = $this->getView();
-
-        $bundle = BootstrapPluginAsset::register($view);
-
-        /** @var array{id: string} $options */
-        $options = $this->options;
-        $id = Json::htmlEncode($options['id']);
-
-        $code = <<<JS
-        const toggle = document.getElementById({$id});
-        const sync = () => {
-            const input = bootstrap.Combobox.getInstance(toggle)?._hiddenInput;
-            if (!input) {
-                return;
-            }
-            input.disabled = toggle.disabled;
-            const form = toggle.getAttribute('form');
-            if (form === null) {
-                input.removeAttribute('form');
-            } else {
-                input.setAttribute('form', form);
-            }
-        };
-        let parent = toggle.parentElement;
-        const observe = () => {
-            observer.observe(toggle, {attributes: true, attributeFilter: ['disabled', 'form']});
-            if (parent) {
-                observer.observe(parent, {childList: true});
-            }
-        };
-        const observer = new MutationObserver(() => {
-            if (toggle.parentElement !== parent) {
-                observer.disconnect();
-                parent = toggle.parentElement;
-                if (!parent) {
-                    return;
-                }
-                observe();
-            }
-            sync();
-        });
-        observe();
-        sync();
-        JS;
-
-        $view->registerJs($bundle->importJs($view, $code), View::POS_END, "{$options['id']}-input");
     }
 
     /**
