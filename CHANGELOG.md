@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - docs: clarify Bootstrap6 PHPDoc and fix API reference links.
 - docs: add a `Security` section with OpenSSF Scorecard and Zizmor badges, complete `Built with AI` and refine the Bootstrap 6 widgets skill scope.
 - ci: use shared quality and security defaults and remove redundant local linter configuration and Composer scripts.
+- ci: run both supported Yii lines in a single build matrix.
 
 ## 0.1.3 October 22, 2026
 
