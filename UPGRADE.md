@@ -8,12 +8,12 @@ selections are submitted. Review every `Chips` and multiple `Combobox` field and
 - Upgrade Yii2 to `2.0.56` or later on the `2.0.x` line.
 - Reinstall the frontend dependencies so `bootstrap` resolves to `6.0.0-alpha.2`: run `composer update` with Foxy, or
   update the application's own `package.json` and lockfile.
-- `Chips` and `Combobox` with `multiple` submit one field per value under the input name followed by `[]` instead of
-  one comma-separated value. Read the attribute as an array on the server and replace string rules with array rules,
-  for example `['tags', 'each', 'rule' => ['string']]`. An empty selection submits `''`.
-- `Chips` renders a `.combobox-control` container followed by a `.menu` and registers the `Combobox` plugin; the
-  `Chips` plugin and the `.chip-input` class no longer exist. Update custom CSS and selectors, and rename the client
-  events from `*.bs.chips` to `*.bs.combobox`. The change event carries `event.value` instead of `event.values`.
+- `Chips` and `Combobox` with `multiple` submit one field per value under the input name followed by `[]` instead of one
+  comma-separated value. Read the attribute as an array on the server and replace string rules with array rules, for
+  example `['tags', 'each', 'rule' => ['string']]`. An empty selection submits `''`.
+- `Chips` renders a `.combobox-control` container followed by a `.menu` and registers the `Combobox` plugin; the `Chips`
+  plugin and the `.chip-input` class no longer exist. Update custom CSS and selectors, and rename the client events from
+  `*.bs.chips` to `*.bs.combobox`. The change event carries `event.value` instead of `event.values`.
 
 Rename or remove these `Chips` properties:
 
