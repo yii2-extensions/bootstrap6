@@ -226,7 +226,7 @@ final class BootstrapWidgetTraitTest extends TestCase
 
         self::assertSame(
             <<<JS
-            import("https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.js").then((bootstrap) => { bootstrap.Toast.getOrCreateInstance(document.getElementById("w0"), {"delay":1}); });
+            import("https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.js").then((bootstrap) => { bootstrap.Toast.getOrCreateInstance(document.getElementById("w0"), {"delay":1}); });
             JS,
             self::js('w0-plugin'),
             'Import must use the CDN module URL.',

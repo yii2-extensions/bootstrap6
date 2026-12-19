@@ -32,7 +32,7 @@
 
 > [!IMPORTANT]
 >
-> This package pins Bootstrap `6.0.0-alpha.1`. Its classes, markup, and plugin options may change before beta. Supported
+> This package pins Bootstrap `6.0.0-alpha.2`. Its classes, markup, and plugin options may change before beta. Supported
 > browsers start at Chrome/Edge 130, Firefox 132, and Safari 18.
 
 ## Features
@@ -62,7 +62,7 @@ Then install the extension:
 
 ```bash
 composer config allow-plugins.php-forge/foxy true
-composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.1
+composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.2
 ```
 
 Foxy's native manager installs the frontend assets with PHP and `ext-zlib`; Node.js is unnecessary. Configure it in the
@@ -113,6 +113,7 @@ Practical guides and complete examples, with API details generated from PHPDoc.
 - ⚙️ [Configuration Guide](https://github.com/yii2-extensions/bootstrap6/blob/main/docs/configuration.md)
 - 💡 [Usage Examples](https://github.com/yii2-extensions/bootstrap6/blob/main/docs/examples.md)
 - 🔄 [Migration from Bootstrap 5](https://github.com/yii2-extensions/bootstrap6/blob/main/docs/migration.md)
+- ⬆️ [Upgrade Guide](https://github.com/yii2-extensions/bootstrap6/blob/main/UPGRADE.md)
 - 🧪 [Testing Guide](https://github.com/yii2-extensions/bootstrap6/blob/main/docs/testing.md)
 
 The guides and the [API reference](https://yii2-framework.github.io/docs/extensions/bootstrap6/reference/) generated
@@ -138,7 +139,7 @@ the [changelog](CHANGELOG.md).
 ## Package information
 
 [![PHP](https://img.shields.io/badge/%3E%3D8.3-777BB4.svg?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net/releases/8.3/en.php)
-[![Yii 2.0.55+](https://img.shields.io/badge/%3E%3D2.0.55-0073AA.svg?style=for-the-badge&logo=yii&logoColor=white)](https://github.com/yiisoft/yii2/releases/tag/2.0.55)
+[![Yii 2.0.56+](https://img.shields.io/badge/%3E%3D2.0.56-0073AA.svg?style=for-the-badge&logo=yii&logoColor=white)](https://github.com/yiisoft/yii2/releases/tag/2.0.56)
 [![Yii 22.0.x](https://img.shields.io/badge/22.0.x-0073AA.svg?style=for-the-badge&logo=yii&logoColor=white)](https://github.com/yiisoft/yii2/tree/22.0)
 [![Latest Stable Version](https://img.shields.io/packagist/v/yii2-extensions/bootstrap6.svg?style=for-the-badge&logo=packagist&logoColor=white&label=Stable)](https://packagist.org/packages/yii2-extensions/bootstrap6)
 [![Total Downloads](https://img.shields.io/packagist/dt/yii2-extensions/bootstrap6.svg?style=for-the-badge&logo=composer&logoColor=white&label=Downloads)](https://packagist.org/packages/yii2-extensions/bootstrap6)

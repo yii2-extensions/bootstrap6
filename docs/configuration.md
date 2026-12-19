@@ -101,13 +101,19 @@ rendering inside a view's output buffer, including under worker runtimes.
 Use the DI container to replace the icons of `Accordion` and `Combobox` throughout the application:
 
 ```php
-use UIAwesome\Html\Svg\Svg;
+use UIAwesome\Html\Svg\{Path, Svg};
 use yii2\extensions\bootstrap6\IconSet;
 
 return [
     'container' => [
         'definitions' => [
-            IconSet::class => ['accordionChevron' => Svg::icon('Flowbite:chevron-down')],
+            IconSet::class => [
+                'accordionChevron' => Svg::tag()
+                    ->xmlns('http://www.w3.org/2000/svg')
+                    ->viewBox('0 0 16 16')
+                    ->fill('currentColor')
+                    ->html(Path::tag()->d('M3 6l5 5 5-5z')),
+            ],
         ],
     ],
 ];
@@ -199,9 +205,11 @@ Put captions in slide content; v5 caption options are gone. [Example](examples.m
 
 ### Chips
 
-The text control edits chips while a synchronized hidden input submits their joined value. Validate that submitted
-format on the server; the hidden input also follows the field's disabled state and form association.
-[Example](examples.md#chips).
+A free-entry combobox that shows its values as chips. The plugin submits one field per value under the input name
+followed by `[]`, so the server receives an array; an empty hidden input submits `''` when no value remains, and both
+follow the field's disabled state and form association. Values are committed with Enter; set `separator` to split typed
+or pasted text, `createOnBlur` to commit on blur, and `maxItems` to limit the values. Validate the submitted array on
+the server. [Example](examples.md#chips).
 
 ### Collapse
 
@@ -210,8 +218,9 @@ collapsible region. [Example](examples.md#collapse).
 
 ### Combobox
 
-Supply a non-empty list and enable search for a large set. Multiple selections submit a comma-separated value; match the
-server-side parsing and validation to that format. [Example](examples.md#combobox).
+Supply a non-empty list and enable search for a large set. With `multiple`, the plugin submits one field per selected
+value under the input name followed by `[]`, so the server receives an array; an empty hidden input submits `''` when
+nothing is selected. Match the server-side validation to that format. [Example](examples.md#combobox).
 
 ### Datepicker
 

@@ -4,16 +4,16 @@
 
 - PHP 8.3 or later.
 - Composer 2.10.2 or later.
-- Yii2 `2.0.55` or later, or the Yii2 `22.x` development line.
+- Yii2 `2.0.56` or later, or the Yii2 `22.x` development line.
 - [`php-forge/foxy`](https://github.com/php-forge/foxy) `^0.4`, using its native manager with PHP `ext-zlib` to install
   frontend packages without Node.js. npm, pnpm, Yarn, Bun, and Deno remain optional alternatives.
 - Browsers supported by Bootstrap 6: Chrome and Edge 130, Firefox 132, Safari 18 (macOS, iOS, and iPadOS) or later.
 
 > [!IMPORTANT]
 >
-> The extension pins Bootstrap `6.0.0-alpha.1`, the only Bootstrap 6 release published so far. Bootstrap announced more
-> alphas before beta, so class names, plugin options, and markup may still change. Widgets follow the alpha.1
-> documentation at <https://getbootstrap.com/docs/6.0/>.
+> The extension pins Bootstrap `6.0.0-alpha.2`. Bootstrap announced more alphas before beta, so class names, plugin
+> options, and markup may still change. Widgets follow the alpha.2 documentation at
+> <https://getbootstrap.com/docs/6.0/>.
 
 Yii2 `2.0.x` also needs its Bower asset packages. If the application's root `composer.json` does not already configure
 an asset repository, add Asset Packagist:
@@ -47,7 +47,7 @@ Authorize Foxy and install the extension:
 
 ```bash
 composer config allow-plugins.php-forge/foxy true
-composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.1
+composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.2
 ```
 
 Foxy merges the extension's frontend requirements into the Composer project's `package.json`, downloads the published
@@ -211,8 +211,8 @@ return [
 Outside debug mode this renders:
 
 ```html
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"></script>
 ```
 
 `cdnUrl` changes the CDN base URL (files resolve as `{cdnUrl}/{package}@{version}/{directory}/{file}`), and `minified`

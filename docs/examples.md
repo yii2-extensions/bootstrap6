@@ -329,19 +329,18 @@ echo Chips::widget(['name' => 'tags', 'value' => ['php', 'yii'], 'placeholder' =
 ```
 
 ```html
-<div id="w0-chips" class="chip-input" data-bs-chips>
-<span class="chip">php</span>
-<span class="chip">yii</span>
-<input type="text" id="w0" class="form-ghost" placeholder="Add a tag">
-<input type="hidden" id="w0-value" name="tags" value="php,yii">
+<input type="hidden" id="w0-empty" name="tags" value="">
+<div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
+<input type="text" id="w0" class="form-ghost combobox-input" placeholder="Add a tag">
+</div>
+<div class="menu">
+<button type="button" class="menu-item selected" data-bs-value="php" aria-selected="true">php</button>
+<button type="button" class="menu-item selected" data-bs-value="yii" aria-selected="true">yii</button>
 </div>
 ```
 
-The widget keeps the hidden input in sync with the plugin:
-
-```js
-document.getElementById("w0-chips").addEventListener("change.bs.chips", (event) => { document.getElementById("w0-value").value = event.values.join(","); });
-```
+The `Combobox` plugin renders the chips from the selected menu items and submits one `tags[]` field per value, so the
+server receives an array. The empty hidden input submits `''` when no value remains.
 
 ### Collapse
 
@@ -405,11 +404,6 @@ echo Combobox::widget(
 
 `multiple`, `search`, and `check` add `data-bs-multiple="true"`, `data-bs-search="true"`, the `.combobox-search` field,
 the `.combobox-no-results` element, and a `.menu-item-check` icon in every item.
-
-> [!NOTE]
->
-> Bootstrap `6.0.0-alpha.1` logs a harmless `Bootstrap doesn't allow more than one instance per element` console error
-> when a combobox opens. The message comes from the upstream bundle, not from the widget.
 
 ### Datepicker
 

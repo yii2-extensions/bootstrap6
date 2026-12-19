@@ -21,7 +21,6 @@ final class BootstrapWidgetTraitProvider
                 'Alert',
                 'Button',
                 'Carousel',
-                'Chips',
                 'Collapse',
                 'Combobox',
                 'Datepicker',

@@ -10,7 +10,7 @@ license: BSD-3-Clause
 
 Use the package's widgets and HTML helper for Bootstrap 6 output. The namespace is `yii2\extensions\bootstrap6`; assets,
 enums, and immutable items live in its `asset`, `enum`, and `item` subnamespaces. This package targets Bootstrap
-`6.0.0-alpha.1`, with PHP 8.3 or later and Yii2 `2.0.55` or `22.x`.
+`6.0.0-alpha.2`, with PHP 8.3 or later and Yii2 `2.0.56` or `22.x`.
 
 ## Find only the documentation needed
 
@@ -76,8 +76,9 @@ raw body slots, and attribute methods that mutate the widget. Do not "fix" them 
   `container.definitions` entry for `IconSet`, not by post-processing widget HTML. Toggler attribute methods
   (`addTogglerAttribute()`, `addTogglerClass()`, `addTogglerCssStyle()`) change the toggler, not the widget element.
 - `AttributesTrait` and `TogglerAttributesTrait` provide the attribute methods above. `Widget`, `InputWidget`,
-  `BaseHtml`, `AbstractNpmAsset`, `BootstrapWidgetTrait` and `item\ItemTrait` are the shared base of the widgets, assets
-  and items; they are out of scope for view work, so read their reference pages only when extending them.
+  `BaseHtml`, `AbstractNpmAsset`, `BootstrapWidgetTrait`, `MultipleInputTrait` and `item\ItemTrait` are the shared base
+  of the widgets, assets and items; they are out of scope for view work, so read their reference pages only when
+  extending them.
 
 For migration, start with the migration guide rather than namespace replacement alone. `Modal`, `Offcanvas`, `Dropdown`,
 and `ButtonDropdown` become `Dialog`, `Drawer`, `Menu`, and `ButtonMenu`; plugin names, event suffixes, responsive

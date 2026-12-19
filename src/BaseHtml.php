@@ -141,7 +141,7 @@ abstract class BaseHtml extends YiiHtml
      * added to it.
      *
      * @param string $name Input name; `[]` is appended when missing.
-     * @param array<mixed>|string|null $selection Selected value or values.
+     * @param string|iterable<mixed, mixed>|null $selection Selected value or values.
      * @param array<mixed> $items Data items, value => label.
      * @param array<mixed> $options Container attributes and the special options above.
      *
@@ -283,7 +283,7 @@ abstract class BaseHtml extends YiiHtml
      * Accepts the same options as {@see checkboxList()}.
      *
      * @param string $name Input name.
-     * @param array<mixed>|string|null $selection Selected value.
+     * @param string|iterable<mixed, mixed>|null $selection Selected value.
      * @param array<mixed> $items Data items, value => label.
      * @param array<mixed> $options Container attributes and the special options of {@see checkboxList()}.
      *

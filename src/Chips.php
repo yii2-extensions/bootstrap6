@@ -4,71 +4,81 @@ declare(strict_types=1);
 
 namespace yii2\extensions\bootstrap6;
 
-use yii\base\Model;
-use yii\helpers\Json;
-use yii\web\View;
+use yii\base\{InvalidConfigException, Model};
+use yii2\extensions\bootstrap6\exception\Message;
 
 use function array_map;
 use function explode;
 use function implode;
+use function in_array;
 use function is_array;
 use function is_scalar;
 use function is_string;
 use function trim;
 
 /**
- * Renders a Bootstrap chip input: a `.chip-input` container with the initial chips, a `.form-ghost` text input and a
- * hidden input that submits the chip values.
+ * Renders a Bootstrap free-entry combobox that shows its values as chips: a `.combobox-control` container with a
+ * `.form-ghost` text input, followed by a `.menu` that holds the initial values.
  *
- * {@see $options} applies to the ghost input, so labels target the visible field; the hidden input copies its
- * `disabled` and `form` attributes, so a disabled field submits nothing. The container receives the `id`
- * `{id}-chips`, carries the plugin `data-bs-*` attributes and the client events. The chips come from the model
- * attribute or {@see $value} (an array, or a string joined by {@see $separator}) and are submitted joined by the same
- * separator, kept in sync by a `change.bs.chips` listener.
+ * {@see $options} applies to the text input, so labels target the visible field. The container receives the `id`
+ * `{id}-chips`, carries the plugin `data-bs-*` attributes and the client events. The initial values come from the
+ * model attribute or {@see $value} (an array, or a string split by {@see $separator}). The `Combobox` plugin submits
+ * one field per value under the input name followed by `[]`, so the server receives an array; the empty hidden input
+ * of {@see MultipleInputTrait}, rendered before the container, submits `''` when no value remains.
  *
- * @see https://getbootstrap.com/docs/6.0/forms/chips/
+ * @see https://getbootstrap.com/docs/6.0/forms/combobox/#free-entry-values
  */
 class Chips extends InputWidget
 {
+    use MultipleInputTrait;
+
     /**
-     * Whether duplicate chip values are allowed, or `null` for the plugin default (`false`).
-     */
-    public bool|null $allowDuplicates = null;
-    /**
-     * @var array<string, mixed> HTML attributes of the `.chip-input` container.
+     * @var array<string, mixed> HTML attributes of the `.combobox-control` container.
      */
     public array $containerOptions = [];
     /**
-     * Whether to create a chip from the typed text when the input loses focus, or `null` for the plugin default
-     * (`true`).
+     * Whether to commit the typed text when the input loses focus, or `null` for the plugin default (`false`).
      */
     public bool|null $createOnBlur = null;
     /**
-     * Whether the plugin adds dismiss buttons to the chips, or `null` for the plugin default (`true`).
+     * Maximum number of values, or `null` for no limit.
      */
-    public bool|null $dismissible = null;
+    public int|null $maxItems = null;
     /**
-     * Whether to HTML-encode the chip labels.
+     * @var array<string, mixed> HTML attributes of the `.menu` container that holds the initial values.
      */
-    public bool $encodeLabels = true;
+    public array $menuOptions = [];
     /**
-     * Maximum number of chips, or `null` for no limit.
-     */
-    public int|null $maxChips = null;
-    /**
-     * Placeholder of the ghost input, or `null` for none.
+     * Placeholder of the text input, or `null` for none.
      */
     public string|null $placeholder = null;
     /**
-     * Character that creates a chip when typed, `''` to disable it, or `null` for the plugin default (`,`).
+     * Delimiter that splits typed or pasted text into values, or `null` to commit values with Enter only.
      *
-     * A non-empty separator also joins the submitted values; otherwise they are joined by `,`.
+     * A non-empty separator also splits an initial value given as a string.
      */
     public string|null $separator = null;
 
     /**
-     * Returns the `.chip-input` container with the initial chips, the ghost input, and the hidden input, and
-     * registers the `Chips` plugin with the listener that updates the hidden input.
+     * Initializes the widget and validates {@see $maxItems}.
+     *
+     * @throws InvalidConfigException if neither a model attribute nor a name is set, or {@see $maxItems} is lower
+     * than `1`.
+     */
+    public function init(): void
+    {
+        parent::init();
+
+        if ($this->maxItems !== null && $this->maxItems < 1) {
+            throw new InvalidConfigException(
+                Message::INVALID_VALUE->getMessage($this->maxItems, 'maxItems', 'a positive integer or null'),
+            );
+        }
+    }
+
+    /**
+     * Returns the empty hidden input, the `.combobox-control` container with the text input, and the `.menu` with
+     * the initial values, and registers the `Combobox` plugin on the container.
      *
      * @return string Rendered Chips markup.
      */
@@ -78,119 +88,77 @@ class Chips extends InputWidget
 
         $id = $this->inputId();
 
-        $delimiter = $this->separator !== null && $this->separator !== '' ? $this->separator : ',';
-
-        $chips = $this->chipValues($delimiter);
         $containerId = is_string($this->containerOptions['id'] ?? null) ? $this->containerOptions['id'] : "{$id}-chips";
 
         $containerOptions = [...$this->containerOptions, 'id' => $containerId];
 
-        Html::addCssClass($containerOptions, 'chip-input');
+        Html::addCssClass($containerOptions, 'combobox-control');
 
-        $containerOptions['data-bs-chips'] = true;
-        $containerOptions['data-bs-separator'] = $this->separator;
-        $containerOptions['data-bs-allow-duplicates'] = self::booleanAttribute($this->allowDuplicates);
-        $containerOptions['data-bs-max-chips'] = $this->maxChips;
-        $containerOptions['data-bs-dismissible'] = self::booleanAttribute($this->dismissible);
-        $containerOptions['data-bs-create-on-blur'] = self::booleanAttribute($this->createOnBlur);
+        $containerOptions['data-bs-toggle'] = 'combobox';
+        $containerOptions['data-bs-name'] = "{$this->baseInputName()}[]";
+        $containerOptions['data-bs-multiple'] = 'true';
+        $containerOptions['data-bs-allow-custom'] = 'true';
+        $containerOptions['data-bs-separator'] = $this->separator === '' ? null : $this->separator;
+        $containerOptions['data-bs-max-items'] = $this->maxItems;
 
-        Html::addCssClass($options, 'form-ghost');
+        if ($this->createOnBlur !== null) {
+            $containerOptions['data-bs-create-on-blur'] = $this->createOnBlur ? 'true' : 'false';
+        }
+
+        Html::addCssClass($options, ['form-ghost', 'combobox-input']);
 
         $options['placeholder'] ??= $this->placeholder;
-
-        $lines = array_map(
-            fn(string $chip): string => Html::tag(
-                'span',
-                $this->encodeLabels ? Html::encode($chip) : $chip,
-                ['class' => 'chip'],
-            ),
-            $chips,
-        );
-
-        $lines[] = Html::input('text', null, null, $options);
-
-        $lines[] = $this->renderHiddenInput("{$id}-value", implode($delimiter, $chips));
 
         $original = $this->options;
         $this->options['id'] = $containerId;
 
-        $this->registerPlugin('Chips', true);
+        $this->registerPlugin('Combobox', true);
 
         $this->options = $original;
 
-        $encodedContainerId = Json::htmlEncode($containerId);
-        $encodedValueId = Json::htmlEncode("{$id}-value");
-        $encodedDelimiter = Json::htmlEncode($delimiter);
-
-        $this->getView()->registerJs(
-            <<<JS
-            document.getElementById({$encodedContainerId}).addEventListener("change.bs.chips", (event) => {
-                document.getElementById({$encodedValueId}).value = event.values.join({$encodedDelimiter});
-            });
-            JS,
-            View::POS_END,
-            "{$containerId}-sync",
+        $container = Html::tag(
+            'div',
+            "\n" . Html::input('text', null, null, $options) . "\n",
+            $containerOptions,
         );
+
+        return $this->renderHiddenInput() . "\n" . $container . "\n" . $this->renderMenu($this->values());
+    }
+
+    /**
+     * Renders the `.menu` container with one selected item per initial value.
+     *
+     * The plugin reads the selected items and renders their chips inside the container.
+     *
+     * @param list<string> $values Initial values.
+     *
+     * @return string Menu panel markup.
+     */
+    protected function renderMenu(array $values): string
+    {
+        $lines = array_map(
+            static fn(string $value): string => Html::tag(
+                'button',
+                Html::encode($value),
+                [
+                    'type' => 'button',
+                    'class' => 'menu-item selected',
+                    'data-bs-value' => $value,
+                    'aria-selected' => 'true',
+                ],
+            ),
+            $values,
+        );
+
+        $options = $this->menuOptions;
+
+        Html::addCssClass($options, 'menu');
 
         return Html::tag(
             'div',
-            "\n" . implode("\n", $lines) . "\n",
-            $containerOptions,
+            $lines === [] ? '' : "\n" . implode("\n", $lines) . "\n",
+            $options,
         );
-    }
-
-    /**
-     * Renders the hidden input that submits the chip values.
-     *
-     * The hidden input copies the `disabled` and `form` attributes of the ghost input, so a disabled field submits
-     * nothing.
-     *
-     * @param string $id `id` of the hidden input.
-     * @param string $value Chip values joined by the separator.
-     *
-     * @return string Hidden input markup that submits the chip values.
-     */
-    protected function renderHiddenInput(string $id, string $value): string
-    {
-        $hiddenOptions = [
-            'id' => $id,
-            'disabled' => $this->options['disabled'] ?? null,
-            'form' => $this->options['form'] ?? null,
-        ];
-
-        if ($this->model instanceof Model && is_string($this->attribute)) {
-            return Html::activeHiddenInput($this->model, $this->attribute, [...$hiddenOptions, 'value' => $value]);
-        }
-
-        return Html::hiddenInput((string) $this->name, $value, $hiddenOptions);
-    }
-
-    /**
-     * Returns the `data-bs-*` value of a boolean option, or `null` when the option is not set.
-     *
-     * @param bool|null $value Boolean option, or `null` when it is unset.
-     *
-     * @return string|null `true` or `false` as a `string`, or `null` for an unset option.
-     */
-    private static function booleanAttribute(bool|null $value): string|null
-    {
-        return $value === null ? null : ($value ? 'true' : 'false');
-    }
-
-    /**
-     * Returns the initial chip values from the model attribute or {@see $value}.
-     *
-     * @param non-empty-string $delimiter Separator of a string value.
-     *
-     * @return list<string> Non-empty, trimmed chip values in their original order.
-     */
-    private function chipValues(string $delimiter): array
-    {
-        $value = $this->model instanceof Model && is_string($this->attribute)
-            ? Html::getAttributeValue($this->model, $this->attribute)
-            : $this->value;
-
-        return self::splitValue($value, $delimiter);
     }
 
     /**
@@ -205,26 +173,33 @@ class Chips extends InputWidget
     }
 
     /**
-     * Splits a chip value given as an array or as a string joined by `$delimiter`.
+     * Returns the initial values from the model attribute or {@see $value}.
      *
-     * @param mixed $value Chip values as an array or a delimiter-separated scalar; unsupported values are ignored.
-     * @param non-empty-string $delimiter Separator of the joined string.
-     *
-     * @return list<string> Non-empty, trimmed chip values with list indexes.
+     * @return list<string> Unique, non-empty, trimmed values in their original order.
      */
-    private static function splitValue(mixed $value, string $delimiter): array
+    private function values(): array
     {
-        $values = is_array($value) ? $value : explode($delimiter, is_scalar($value) ? (string) $value : '');
-        $chips = [];
+        $value = $this->model instanceof Model && is_string($this->attribute)
+            ? Html::getAttributeValue($this->model, $this->attribute)
+            : $this->value;
 
-        foreach ($values as $chip) {
-            $chip = is_scalar($chip) ? trim((string) $chip) : '';
+        if (!is_array($value)) {
+            $value = is_scalar($value) ? (string) $value : '';
+            $value = $this->separator !== null && $this->separator !== ''
+                ? explode($this->separator, $value)
+                : [$value];
+        }
 
-            if ($chip !== '') {
-                $chips[] = $chip;
+        $values = [];
+
+        foreach ($value as $item) {
+            $item = is_scalar($item) ? trim((string) $item) : '';
+
+            if ($item !== '' && !in_array($item, $values, true)) {
+                $values[] = $item;
             }
         }
 
-        return $chips;
+        return $values;
     }
 }
