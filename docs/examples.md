@@ -329,7 +329,7 @@ echo Chips::widget(['name' => 'tags', 'value' => ['php', 'yii'], 'placeholder' =
 ```
 
 ```html
-<input type="hidden" name="tags" value="">
+<input type="hidden" id="w0-empty" name="tags" value="">
 <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
 <input type="text" id="w0" class="form-ghost combobox-input" placeholder="Add a tag">
 </div>

@@ -21,13 +21,15 @@ use function is_string;
  *
  * The plugin submits the selection through hidden inputs that it creates from `data-bs-name`, so the toggle
  * carries the input name of the model attribute or {@see $name}. With {@see $multiple}, the name ends in `[]` and
- * the plugin submits one field per selected value, so the server receives an array; an empty hidden input rendered
- * before the toggle submits `''` when nothing is selected.
+ * the plugin submits one field per selected value, so the server receives an array; the empty hidden input of
+ * {@see MultipleInputTrait}, rendered before the toggle, submits `''` when nothing is selected.
  *
  * @see https://getbootstrap.com/docs/6.0/forms/combobox/
  */
 class Combobox extends InputWidget
 {
+    use MultipleInputTrait;
+
     /**
      * Caret rendered inside the toggle (not encoded).
      *
@@ -138,26 +140,6 @@ class Combobox extends InputWidget
     }
 
     /**
-     * Renders the hidden input that submits `''` when {@see $multiple} is `true` and nothing is selected.
-     *
-     * The hidden input copies the `disabled` and `form` attributes of the toggle, so a disabled field submits
-     * nothing.
-     *
-     * @return string Hidden input markup rendered before the toggle.
-     */
-    protected function renderHiddenInput(): string
-    {
-        return Html::hiddenInput(
-            $this->inputName(),
-            '',
-            [
-                'disabled' => $this->options['disabled'] ?? null,
-                'form' => $this->options['form'] ?? null,
-            ],
-        );
-    }
-
-    /**
      * Renders a menu item.
      *
      * @param int|string $value Value submitted when the item is selected.
@@ -259,7 +241,7 @@ class Combobox extends InputWidget
 
         $options['type'] = 'button';
         $options['data-bs-toggle'] = 'combobox';
-        $options['data-bs-name'] = $this->multiple ? "{$this->inputName()}[]" : $this->inputName();
+        $options['data-bs-name'] = $this->multiple ? "{$this->baseInputName()}[]" : $this->inputName();
 
         if ($this->placeholder !== '') {
             $options['data-bs-placeholder'] = $this->placeholder;
@@ -295,7 +277,7 @@ class Combobox extends InputWidget
     }
 
     /**
-     * Returns the name of the model attribute input or {@see $name}, without the `[]` suffix.
+     * Returns the name of the model attribute input or {@see $name}, as submitted by a single selection.
      *
      * @return string Model-derived input name, or the configured name.
      */

@@ -76,8 +76,9 @@ raw body slots, and attribute methods that mutate the widget. Do not "fix" them 
   `container.definitions` entry for `IconSet`, not by post-processing widget HTML. Toggler attribute methods
   (`addTogglerAttribute()`, `addTogglerClass()`, `addTogglerCssStyle()`) change the toggler, not the widget element.
 - `AttributesTrait` and `TogglerAttributesTrait` provide the attribute methods above. `Widget`, `InputWidget`,
-  `BaseHtml`, `AbstractNpmAsset`, `BootstrapWidgetTrait` and `item\ItemTrait` are the shared base of the widgets, assets
-  and items; they are out of scope for view work, so read their reference pages only when extending them.
+  `BaseHtml`, `AbstractNpmAsset`, `BootstrapWidgetTrait`, `MultipleInputTrait` and `item\ItemTrait` are the shared base
+  of the widgets, assets and items; they are out of scope for view work, so read their reference pages only when
+  extending them.
 
 For migration, start with the migration guide rather than namespace replacement alone. `Modal`, `Offcanvas`, `Dropdown`,
 and `ButtonDropdown` become `Dialog`, `Drawer`, `Menu`, and `ButtonMenu`; plugin names, event suffixes, responsive

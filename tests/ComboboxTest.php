@@ -122,7 +122,7 @@ final class ComboboxTest extends TestCase
         };
 
         self::assertStringStartsWith(
-            '<hidden><input type="hidden" name="option" value=""></hidden>',
+            '<hidden><input type="hidden" id="w0-empty" name="option" value=""></hidden>',
             $combobox->run(),
             'Subclass must be able to decorate the hidden input.',
         );
@@ -252,7 +252,7 @@ final class ComboboxTest extends TestCase
 
         self::assertStringStartsWith(
             <<<HTML
-            <input type="hidden" name="User[username]" value="" form="f1" disabled>
+            <input type="hidden" id="user-username-empty" name="User[username]" value="" form="f1" disabled>
             <button type="button" id="user-username" class="form-control combobox-toggle" form="f1" disabled data-bs-toggle="combobox" data-bs-name="User[username][]" data-bs-multiple="true">
             HTML,
             Combobox::widget(
@@ -268,6 +268,24 @@ final class ComboboxTest extends TestCase
         );
     }
 
+    public function testRenderMultipleWithArrayName(): void
+    {
+        $this->mockWebApplication();
+
+        self::assertStringStartsWith(
+            <<<HTML
+            <input type="hidden" id="w0-empty" name="skills" value="">
+            <button type="button" id="w0" class="form-control combobox-toggle" data-bs-toggle="combobox" data-bs-name="skills[]" data-bs-multiple="true">
+            HTML,
+            Combobox::widget(['name' => 'skills[]', 'items' => ['1' => 'One'], 'multiple' => true]),
+            'Trailing array suffix must be applied once.',
+        );
+        self::assertNotNull(
+            self::registeredJs(self::webView(), 'w0-empty'),
+            'Empty hidden input must follow the toggle at runtime.',
+        );
+    }
+
     public function testRenderMultipleWithCheckAndArrayValue(): void
     {
         $this->mockWebApplication();
@@ -277,7 +295,7 @@ final class ComboboxTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <input type="hidden" name="skills" value="">
+            <input type="hidden" id="w0-empty" name="skills" value="">
             <button type="button" id="w0" class="form-control combobox-toggle" data-bs-toggle="combobox" data-bs-name="skills[]" data-bs-multiple="true"><span class="combobox-value">CSS</span>
             {$caret}</button>
             <div class="menu">
@@ -379,6 +397,21 @@ final class ComboboxTest extends TestCase
             '<div class="combobox-no-results d-none">No results found</div>',
             $html,
             'Default no-results text must be used.',
+        );
+    }
+
+    public function testRenderSingleSkipsHiddenInput(): void
+    {
+        $this->mockWebApplication();
+
+        self::assertStringStartsWith(
+            '<button type="button" id="w0"',
+            Combobox::widget(['name' => 'option', 'items' => ['1' => 'One']]),
+            'Single selection must not render the empty hidden input.',
+        );
+        self::assertNull(
+            self::registeredJs(self::webView(), 'w0-empty'),
+            'Single selection must not register the synchronization script.',
         );
     }
 

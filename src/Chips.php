@@ -23,13 +23,15 @@ use function trim;
  * {@see $options} applies to the text input, so labels target the visible field. The container receives the `id`
  * `{id}-chips`, carries the plugin `data-bs-*` attributes and the client events. The initial values come from the
  * model attribute or {@see $value} (an array, or a string split by {@see $separator}). The `Combobox` plugin submits
- * one field per value under the input name followed by `[]`, so the server receives an array; an empty hidden input
- * rendered before the container submits `''` when no value remains.
+ * one field per value under the input name followed by `[]`, so the server receives an array; the empty hidden input
+ * of {@see MultipleInputTrait}, rendered before the container, submits `''` when no value remains.
  *
  * @see https://getbootstrap.com/docs/6.0/forms/combobox/#free-entry-values
  */
 class Chips extends InputWidget
 {
+    use MultipleInputTrait;
+
     /**
      * @var array<string, mixed> HTML attributes of the `.combobox-control` container.
      */
@@ -93,7 +95,7 @@ class Chips extends InputWidget
         Html::addCssClass($containerOptions, 'combobox-control');
 
         $containerOptions['data-bs-toggle'] = 'combobox';
-        $containerOptions['data-bs-name'] = "{$this->inputName()}[]";
+        $containerOptions['data-bs-name'] = "{$this->baseInputName()}[]";
         $containerOptions['data-bs-multiple'] = 'true';
         $containerOptions['data-bs-allow-custom'] = 'true';
         $containerOptions['data-bs-separator'] = $this->separator === '' ? null : $this->separator;
@@ -121,26 +123,6 @@ class Chips extends InputWidget
         );
 
         return $this->renderHiddenInput() . "\n" . $container . "\n" . $this->renderMenu($this->values());
-    }
-
-    /**
-     * Renders the hidden input that submits `''` when no value remains.
-     *
-     * The hidden input copies the `disabled` and `form` attributes of the text input, so a disabled field submits
-     * nothing.
-     *
-     * @return string Hidden input markup rendered before the container.
-     */
-    protected function renderHiddenInput(): string
-    {
-        return Html::hiddenInput(
-            $this->inputName(),
-            '',
-            [
-                'disabled' => $this->options['disabled'] ?? null,
-                'form' => $this->options['form'] ?? null,
-            ],
-        );
     }
 
     /**
@@ -188,20 +170,6 @@ class Chips extends InputWidget
     {
         /** @var string */
         return $this->options['id'];
-    }
-
-    /**
-     * Returns the name of the model attribute input or {@see $name}, without the `[]` suffix.
-     *
-     * @return string Model-derived input name, or the configured name.
-     */
-    private function inputName(): string
-    {
-        if ($this->model instanceof Model && is_string($this->attribute)) {
-            return Html::getInputName($this->model, $this->attribute);
-        }
-
-        return (string) $this->name;
     }
 
     /**

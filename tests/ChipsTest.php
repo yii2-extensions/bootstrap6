@@ -21,6 +21,37 @@ final class ChipsTest extends TestCase
 {
     private const string IMPORT = 'import("/assets/js/bootstrap.bundle.js").then((bootstrap) => { ';
 
+    public function testRegisterHiddenInputSyncScript(): void
+    {
+        $this->mockWebApplication();
+
+        Chips::widget(['name' => 'tags']);
+
+        self::assertSame(
+            <<<JS
+            (() => {
+                const control = document.getElementById("w0");
+                const hidden = document.getElementById("w0-empty");
+                if (!control || !hidden) {
+                    return;
+                }
+                const sync = () => {
+                    hidden.disabled = control.disabled;
+                    const form = control.getAttribute("form");
+                    if (form === null) {
+                        hidden.removeAttribute("form");
+                    } else {
+                        hidden.setAttribute("form", form);
+                    }
+                };
+                new MutationObserver(sync).observe(control, {attributes: true, attributeFilter: ["disabled", "form"]});
+            })();
+            JS,
+            self::registeredJs(self::webView(), 'w0-empty'),
+            'Empty hidden input must follow the text input at runtime.',
+        );
+    }
+
     public function testRegisterPluginAssetWithDefaultInitialization(): void
     {
         $this->mockWebApplication();
@@ -73,7 +104,7 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <input type="hidden" name="tags" value="" form="f1" disabled>
+            <input type="hidden" id="w0-empty" name="tags" value="" form="f1" disabled>
             <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
             <input type="text" id="w0" class="form-ghost combobox-input" form="f1" disabled>
             </div>
@@ -91,7 +122,7 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <input type="hidden" name="User[username]" value="" disabled>
+            <input type="hidden" id="user-username-empty" name="User[username]" value="" disabled>
             <div id="user-username-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="User[username][]" data-bs-multiple="true" data-bs-allow-custom="true">
             <input type="text" id="user-username" class="form-ghost combobox-input" disabled>
             </div>
@@ -104,7 +135,7 @@ final class ChipsTest extends TestCase
         );
         self::assertSameHtml(
             <<<HTML
-            <input type="hidden" name="tags" value="">
+            <input type="hidden" id="w1-empty" name="tags" value="">
             <div id="w1-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
             <input type="text" id="w1" class="form-ghost combobox-input">
             </div>
@@ -136,7 +167,7 @@ final class ChipsTest extends TestCase
         $html = $chips->run();
 
         self::assertStringStartsWith(
-            '<hidden><input type="hidden" name="tags" value=""></hidden>',
+            '<hidden><input type="hidden" id="w0-empty" name="tags" value=""></hidden>',
             $html,
             'Subclass must be able to decorate the hidden input.',
         );
@@ -156,7 +187,7 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <input type="hidden" name="tags" value="">
+            <input type="hidden" id="w0-empty" name="tags" value="">
             <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
             <input type="text" id="w0" class="form-ghost combobox-input">
             </div>
@@ -189,7 +220,7 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <input type="hidden" name="tags" value="">
+            <input type="hidden" id="w0-empty" name="tags" value="">
             <div id="tags" class="theme-primary combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true" data-bs-separator=";" data-bs-max-items="5" data-bs-create-on-blur="true">
             <input type="text" id="w0" class="form-ghost combobox-input" placeholder="Add tag">
             </div>
@@ -214,13 +245,35 @@ final class ChipsTest extends TestCase
         );
     }
 
+    public function testRenderWithArrayName(): void
+    {
+        $this->mockWebApplication();
+
+        self::assertSameHtml(
+            <<<HTML
+            <input type="hidden" id="w0-empty" name="tags" value="">
+            <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
+            <input type="text" id="w0" class="form-ghost combobox-input">
+            </div>
+            <div class="menu"></div>
+            HTML,
+            Chips::widget(['name' => 'tags[]']),
+            'Trailing array suffix must be applied once.',
+        );
+        self::assertStringContainsString(
+            'data-bs-name="5[]"',
+            Chips::widget(['name' => 5]),
+            'Scalar name must be used as a string.',
+        );
+    }
+
     public function testRenderWithEmptySeparator(): void
     {
         $this->mockWebApplication();
 
         self::assertSameHtml(
             <<<HTML
-            <input type="hidden" name="tags" value="">
+            <input type="hidden" id="w0-empty" name="tags" value="">
             <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true" data-bs-create-on-blur="false">
             <input type="text" id="w0" class="form-ghost combobox-input">
             </div>
@@ -273,7 +326,7 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <input type="hidden" name="Post[tags]" value="">
+            <input type="hidden" id="tags-input-empty" name="Post[tags]" value="">
             <div id="tags-input-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="Post[tags][]" data-bs-multiple="true" data-bs-allow-custom="true">
             <input type="text" id="tags-input" class="form-ghost combobox-input" placeholder="Custom">
             </div>
@@ -301,7 +354,7 @@ final class ChipsTest extends TestCase
 
         self::assertSameHtml(
             <<<HTML
-            <input type="hidden" name="tags" value="">
+            <input type="hidden" id="w0-empty" name="tags" value="">
             <div id="w0-chips" class="combobox-control" data-bs-toggle="combobox" data-bs-name="tags[]" data-bs-multiple="true" data-bs-allow-custom="true">
             <input type="text" id="w0" class="form-ghost combobox-input">
             </div>
