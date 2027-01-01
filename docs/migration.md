@@ -22,7 +22,7 @@ so expect markup changes in custom views as well as in widget calls. Read the up
 ```bash
 composer remove yiisoft/yii2-bootstrap5
 composer config allow-plugins.php-forge/foxy true
-composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.2
+composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.3
 ```
 
 Replace the namespace `yii\bootstrap5\` with `yii2\extensions\bootstrap6\` in every `use` statement and configuration

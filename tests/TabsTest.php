@@ -622,6 +622,27 @@ final class TabsTest extends TestCase
         );
     }
 
+    public function testRenderSkipsActiveDescendantsOfHiddenMenus(): void
+    {
+        $this->mockWebApplication();
+
+        self::assertSameHtml(
+            <<<HTML
+            <ul id="w0" class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><button type="button" id="w0-tabmain" class="nav-link active" data-bs-toggle="tab" data-bs-target="#w0-panemain" role="tab" aria-controls="w0-panemain" aria-selected="true">Overview</button></li></ul>
+            <div class="tab-content"><div id="w0-panemain" class="tab-pane active" role="tabpanel" aria-labelledby="w0-tabmain" tabindex="0">Visible</div></div>
+            HTML,
+            Tabs::widget(
+                [
+                    'items' => [
+                        TabItem::menu('Hidden', [TabItem::to('Nested')->withActive(true)])->withVisible(false),
+                        'main' => TabItem::to('Overview', 'Visible'),
+                    ],
+                ],
+            ),
+            'The visible pane must retain its key and receive the default active state.',
+        );
+    }
+
     public function testRenderStringableItems(): void
     {
         $this->mockWebApplication();

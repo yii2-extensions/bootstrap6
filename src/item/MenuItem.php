@@ -88,10 +88,14 @@ final readonly class MenuItem
      */
     public static function fromArray(array $config): self
     {
-        /** @var array<array-key, mixed>|string|null $url */
+        /**
+         * @var array<array-key, mixed>|string|null $url
+         */
         $url = $config['url'] ?? null;
 
-        /** @var array<array-key, mixed> $items */
+        /**
+         * @var array<array-key, mixed> $items
+         */
         $items = $config['items'] ?? [];
         $items = self::normalize($items);
 
@@ -101,12 +105,16 @@ final readonly class MenuItem
         } elseif (isset($config['header'])) {
             $type = MenuItemType::HEADER;
 
-            /** @var string|Stringable $label */
+            /**
+             * @var string|Stringable $label
+             */
             $label = $config['header'];
         } elseif (isset($config['text'])) {
             $type = MenuItemType::TEXT;
 
-            /** @var string|Stringable $label */
+            /**
+             * @var string|Stringable $label
+             */
             $label = $config['text'];
         } else {
             $label = self::textValue($config, 'label', Message::ITEM_LABEL_REQUIRED);
@@ -118,13 +126,19 @@ final readonly class MenuItem
             };
         }
 
-        /** @var array<array-key, mixed> $options */
+        /**
+         * @var array<array-key, mixed> $options
+         */
         $options = $config['options'] ?? [];
 
-        /** @var array<array-key, mixed> $linkOptions */
+        /**
+         * @var array<array-key, mixed> $linkOptions
+         */
         $linkOptions = $config['linkOptions'] ?? [];
 
-        /** @var array<array-key, mixed> $submenuOptions */
+        /**
+         * @var array<array-key, mixed> $submenuOptions
+         */
         $submenuOptions = $config['submenuOptions'] ?? [];
 
         return new self(
@@ -350,7 +364,9 @@ final readonly class MenuItem
             }
         }
 
-        /** @var array<array-key, MenuItem|string> $items */
+        /**
+         * @var array<array-key, MenuItem|string> $items
+         */
         return $items;
     }
 }

@@ -119,7 +119,9 @@ class ButtonMenu extends Widget
      */
     public function run(): string
     {
-        /** @var string $id */
+        /**
+         * @var string $id
+         */
         $id = ArrayHelper::getValue($this->options, 'id');
 
         $toggle = $this->options;
@@ -163,7 +165,9 @@ class ButtonMenu extends Widget
 
         $menu = $this->menu;
 
-        /** @var array<string, mixed> $menuOptions */
+        /**
+         * @var array<string, mixed> $menuOptions
+         */
         $menuOptions = $menu['options'] ?? [];
         $menuOptions['id'] ??= "{$id}-menu";
         $menu['options'] = $menuOptions;
@@ -175,7 +179,9 @@ class ButtonMenu extends Widget
         if ($this->split || $this->renderContainer) {
             $options = $this->containerOptions;
 
-            /** @var string $tag */
+            /**
+             * @var string $tag
+             */
             $tag = ArrayHelper::remove($options, 'tag', 'div');
 
             Html::addCssClass($options, ['widget' => 'btn-group']);
@@ -214,11 +220,15 @@ class ButtonMenu extends Widget
         $configured = $options['class'] ?? [];
         $options['class'] = $classes;
 
-        /** @var array<array-key, string>|string $configured */
+        /**
+         * @var array<array-key, string>|string $configured
+         */
         Html::addCssClass($options, $configured);
 
         if ($tagName === 'a') {
-            /** @var array<array-key, mixed>|string $href */
+            /**
+             * @var array<array-key, mixed>|string $href
+             */
             $href = $options['href'] ?? '#';
             $options['href'] = Url::to($href);
             $options['role'] ??= 'button';

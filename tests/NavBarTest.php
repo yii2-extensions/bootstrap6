@@ -35,7 +35,9 @@ final class NavBarTest extends TestCase
 
         NavBar::begin(['drawerOptions' => false, 'expand' => false, 'renderInnerContainer' => false]);
 
-        /** @var list<array{buffer_used: int}> $status */
+        /**
+         * @var list<array{buffer_used: int}> $status
+         */
         $status = ob_get_status(true);
 
         self::assertSame(

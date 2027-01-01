@@ -68,7 +68,9 @@ final class ToastTest extends TestCase
 
         Toast::begin(['closeButton' => false]);
 
-        /** @var list<array{buffer_used: int}> $status */
+        /**
+         * @var list<array{buffer_used: int}> $status
+         */
         $status = ob_get_status(true);
 
         self::assertSame(

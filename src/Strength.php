@@ -7,7 +7,7 @@ namespace yii2\extensions\bootstrap6;
 use yii\base\InvalidConfigException;
 use yii2\extensions\bootstrap6\exception\Message;
 
-use function array_keys;
+use function array_find_key;
 use function implode;
 use function in_array;
 use function str_repeat;
@@ -59,12 +59,15 @@ class Strength extends Widget
     {
         parent::init();
 
-        foreach (array_keys($this->messages) as $level) {
-            if (!in_array($level, static::LEVELS, true)) {
-                throw new InvalidConfigException(
-                    Message::INVALID_VALUE->getMessage($level, 'messages', implode(', ', static::LEVELS)),
-                );
-            }
+        $invalid = array_find_key(
+            $this->messages,
+            static fn(mixed $_, int|string $level): bool => !in_array($level, static::LEVELS, true),
+        );
+
+        if ($invalid !== null) {
+            throw new InvalidConfigException(
+                Message::INVALID_VALUE->getMessage($invalid, 'messages', implode(', ', static::LEVELS)),
+            );
         }
     }
 

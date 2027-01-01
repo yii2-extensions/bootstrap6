@@ -10,7 +10,7 @@ parameters:
 
     level: max
 
-    phpVersion: 80300
+    phpVersion: 80400
 
     paths:
         - src

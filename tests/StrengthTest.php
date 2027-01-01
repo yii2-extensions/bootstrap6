@@ -148,6 +148,18 @@ final class StrengthTest extends TestCase
         );
     }
 
+    public function testThrowInvalidConfigExceptionForFirstInvalidNumericLevel(): void
+    {
+        $this->mockWebApplication();
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage(
+            Message::INVALID_VALUE->getMessage(0, 'messages', 'weak, fair, good, strong'),
+        );
+
+        Strength::widget(['messages' => ['good' => 'Good', 0 => 'Zero', 'other' => 'Other']]);
+    }
+
     public function testThrowInvalidConfigExceptionForInvalidMessageLevel(): void
     {
         $this->mockWebApplication();

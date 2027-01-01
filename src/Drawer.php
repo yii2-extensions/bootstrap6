@@ -363,7 +363,9 @@ class Drawer extends Widget
      */
     private function elementId(): string
     {
-        /** @var string */
+        /**
+         * @var string
+         */
         return $this->options['id'];
     }
 

@@ -40,7 +40,7 @@ class Accordion extends Widget
      * Markup rendered after each item label (not encoded).
      *
      * `null` renders the {@see IconSet::$accordionChevron} default, an empty string omits the icon, and a
-     * {@see \UIAwesome\Html\Svg\Svg} instance receives the `accordion-icon` class automatically.
+     * {@see \uiawesome\html\svg\Svg} instance receives the `accordion-icon` class automatically.
      */
     public string|Stringable|null $icon = null;
     /**
@@ -175,7 +175,9 @@ class Accordion extends Widget
      */
     private function elementId(): string
     {
-        /** @var string */
+        /**
+         * @var string
+         */
         return $this->options['id'];
     }
 

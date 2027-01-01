@@ -10,6 +10,7 @@ use yii\base\{InvalidConfigException, Model};
 use yii2\extensions\bootstrap6\enum\Placement;
 use yii2\extensions\bootstrap6\exception\Message;
 
+use function array_find;
 use function implode;
 use function in_array;
 use function is_array;
@@ -33,7 +34,7 @@ class Combobox extends InputWidget
     /**
      * Caret rendered inside the toggle (not encoded).
      *
-     * `null` renders the {@see IconSet::$comboboxCaret} default, and a {@see \UIAwesome\Html\Svg\Svg} instance
+     * `null` renders the {@see IconSet::$comboboxCaret} default, and a {@see \uiawesome\html\svg\Svg} instance
      * receives the `combobox-caret` class automatically.
      */
     public string|Stringable|null $caretIcon = null;
@@ -44,7 +45,7 @@ class Combobox extends InputWidget
     /**
      * Check mark rendered inside each item when {@see $check} is `true` (not encoded).
      *
-     * `null` renders the {@see IconSet::$menuItemCheck} default, and a {@see \UIAwesome\Html\Svg\Svg} instance
+     * `null` renders the {@see IconSet::$menuItemCheck} default, and a {@see \uiawesome\html\svg\Svg} instance
      * receives the `menu-item-check` class automatically.
      */
     public string|Stringable|null $checkIcon = null;
@@ -257,15 +258,10 @@ class Combobox extends InputWidget
 
         $options['data-bs-placement'] = Html::enumValue(Placement::class, $this->placement, 'placement', true);
 
-        $text = $this->placeholder;
-
-        foreach ($this->items as $value => $label) {
-            if (in_array((string) $value, $selected, true)) {
-                $text = $label;
-
-                break;
-            }
-        }
+        $text = array_find(
+            $this->items,
+            static fn(string $_, int|string $value): bool => in_array((string) $value, $selected, true),
+        ) ?? $this->placeholder;
 
         $value = Html::tag('span', $this->encodeLabels ? Html::encode($text) : $text, ['class' => 'combobox-value']);
 

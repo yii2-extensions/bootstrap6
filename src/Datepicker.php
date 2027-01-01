@@ -251,7 +251,9 @@ class Datepicker extends InputWidget
      */
     private function inputId(): string
     {
-        /** @var string */
+        /**
+         * @var string
+         */
         return $this->options['id'];
     }
 

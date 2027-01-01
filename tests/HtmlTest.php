@@ -368,7 +368,9 @@ final class HtmlTest extends TestCase
         bool $responsive,
         string|null $expected,
     ): void {
-        /** @var class-string<BackedEnum> $enum */
+        /**
+         * @var class-string<BackedEnum> $enum
+         */
         self::assertSame(
             $expected,
             Html::enumValue($enum, $value, 'placement', $responsive),
@@ -528,7 +530,9 @@ final class HtmlTest extends TestCase
             $message,
         );
 
-        /** @var class-string<BackedEnum> $enum */
+        /**
+         * @var class-string<BackedEnum> $enum
+         */
         Html::enumValue($enum, $value, $enum === Theme::class ? 'theme' : 'placement', $responsive);
     }
 

@@ -69,18 +69,30 @@ final readonly class TabItem
     {
         $label = self::textValue($config, 'label', Message::ITEM_LABEL_REQUIRED);
 
-        /** @var string|Stringable|null $content */
+        /**
+         * @var string|Stringable|null $content
+         */
         $content = $config['content'] ?? null;
-        /** @var array<array-key, mixed>|string|null $url */
+        /**
+         * @var array<array-key, mixed>|string|null $url
+         */
         $url = $config['url'] ?? null;
-        /** @var array<array-key, mixed> $items */
+        /**
+         * @var array<array-key, mixed> $items
+         */
         $items = $config['items'] ?? [];
         $items = self::normalize($items);
-        /** @var array<array-key, mixed> $headerOptions */
+        /**
+         * @var array<array-key, mixed> $headerOptions
+         */
         $headerOptions = $config['headerOptions'] ?? [];
-        /** @var array<array-key, mixed> $linkOptions */
+        /**
+         * @var array<array-key, mixed> $linkOptions
+         */
         $linkOptions = $config['linkOptions'] ?? [];
-        /** @var array<array-key, mixed> $options */
+        /**
+         * @var array<array-key, mixed> $options
+         */
         $options = $config['options'] ?? [];
 
         return new self(
@@ -301,7 +313,9 @@ final readonly class TabItem
             }
         }
 
-        /** @var array<array-key, MenuItem|string|TabItem> $items */
+        /**
+         * @var array<array-key, MenuItem|string|TabItem> $items
+         */
         return $items;
     }
 }

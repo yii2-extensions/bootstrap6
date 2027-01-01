@@ -11,6 +11,7 @@ use yii2\extensions\bootstrap6\asset\BootstrapAsset;
 use yii2\extensions\bootstrap6\enum\{NavLayout, NavStyle};
 use yii2\extensions\bootstrap6\item\{MenuItem, NavItem};
 
+use function array_all;
 use function array_key_exists;
 use function count;
 use function implode;
@@ -111,7 +112,9 @@ class Nav extends Widget
         $this->route ??= Yii::$app->controller?->getRoute();
 
         if ($this->params === null) {
-            /** @var Request $request */
+            /**
+             * @var Request $request
+             */
             $request = Yii::$app->getRequest();
 
             $this->params = $request->getQueryParams();
@@ -261,13 +264,11 @@ class Nav extends Widget
 
         unset($url[0], $url['#']);
 
-        foreach ($url as $name => $value) {
-            if ($value !== null && !self::paramMatches($value, $this->params[$name] ?? null)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all(
+            $url,
+            fn(mixed $value, int|string $name): bool => $value === null
+                || self::paramMatches($value, $this->params[$name] ?? null),
+        );
     }
 
     /**
@@ -381,17 +382,11 @@ class Nav extends Widget
     private static function paramMatches(mixed $expected, mixed $actual): bool
     {
         if (is_array($expected) && is_array($actual)) {
-            if (count($expected) !== count($actual)) {
-                return false;
-            }
-
-            foreach ($expected as $key => $value) {
-                if (!array_key_exists($key, $actual) || !self::paramMatches($value, $actual[$key])) {
-                    return false;
-                }
-            }
-
-            return true;
+            return count($expected) === count($actual) && array_all(
+                $expected,
+                static fn(mixed $value, int|string $key): bool => array_key_exists($key, $actual)
+                    && self::paramMatches($value, $actual[$key]),
+            );
         }
 
         if (is_scalar($expected) && is_scalar($actual)) {
