@@ -31,7 +31,9 @@ trait MultipleInputTrait
      */
     protected function renderHiddenInput(): string
     {
-        /** @var array{id: string} $options */
+        /**
+         * @var array{id: string} $options
+         */
         $options = $this->options;
         $id = $options['id'];
 

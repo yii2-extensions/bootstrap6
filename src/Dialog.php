@@ -373,7 +373,9 @@ class Dialog extends Widget
      */
     private function elementId(): string
     {
-        /** @var string */
+        /**
+         * @var string
+         */
         return $this->options['id'];
     }
 

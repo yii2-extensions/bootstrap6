@@ -6,7 +6,7 @@ namespace yii2\extensions\bootstrap6;
 
 use BackedEnum;
 use Stringable;
-use UIAwesome\Html\Helper\Enum;
+use uiawesome\html\helper\Enum;
 use UnitEnum;
 use Yii;
 use yii\base\{InvalidConfigException, Model};

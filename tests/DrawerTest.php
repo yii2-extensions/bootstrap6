@@ -102,7 +102,9 @@ final class DrawerTest extends TestCase
 
         Drawer::begin([]);
 
-        /** @var list<array{buffer_used: int}> $status */
+        /**
+         * @var list<array{buffer_used: int}> $status
+         */
         $status = ob_get_status(true);
 
         self::assertSame(

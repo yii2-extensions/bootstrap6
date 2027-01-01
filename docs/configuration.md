@@ -101,7 +101,7 @@ rendering inside a view's output buffer, including under worker runtimes.
 Use the DI container to replace the icons of `Accordion` and `Combobox` throughout the application:
 
 ```php
-use UIAwesome\Html\Svg\{Path, Svg};
+use uiawesome\html\svg\{Path, Svg};
 use yii2\extensions\bootstrap6\IconSet;
 
 return [
@@ -112,7 +112,7 @@ return [
                     ->xmlns('http://www.w3.org/2000/svg')
                     ->viewBox('0 0 16 16')
                     ->fill('currentColor')
-                    ->html(Path::tag()->d('M3 6l5 5 5-5z')),
+                    ->content(Path::tag()->d('M3 6l5 5 5-5z')),
             ],
         ],
     ],

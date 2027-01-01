@@ -6,7 +6,7 @@ namespace yii2\extensions\bootstrap6\tests;
 
 use PHPUnit\Framework\Attributes\Group;
 use Stringable;
-use UIAwesome\Html\Svg\{Path, Svg};
+use uiawesome\html\svg\{Path, Svg};
 use yii2\extensions\bootstrap6\IconSet;
 use yii2\extensions\bootstrap6\tests\support\TestCase;
 
@@ -45,7 +45,7 @@ final class IconSetTest extends TestCase
 
     public function testRenderAccordionChevronDefault(): void
     {
-        $icon = (new IconSet())->accordionChevron;
+        $icon = new IconSet()->accordionChevron;
 
         self::assertInstanceOf(
             Svg::class,
@@ -66,7 +66,7 @@ final class IconSetTest extends TestCase
 
     public function testRenderAppendsClassToSvg(): void
     {
-        $icon = Svg::tag()->class('my-icon')->html(Path::tag()->d('m0 0'));
+        $icon = Svg::tag()->class('my-icon')->content(Path::tag()->d('m0 0'));
 
         self::assertSameHtml(
             <<<HTML
@@ -83,7 +83,7 @@ final class IconSetTest extends TestCase
             <path d="m0 0"/>
             </svg>
             HTML,
-            IconSet::render(Svg::tag()->class('accordion-icon')->html(Path::tag()->d('m0 0')), 'accordion-icon'),
+            IconSet::render(Svg::tag()->class('accordion-icon')->content(Path::tag()->d('m0 0')), 'accordion-icon'),
             'Structural class already present must not be duplicated.',
         );
     }
@@ -106,7 +106,7 @@ final class IconSetTest extends TestCase
 
     public function testRenderComboboxCaretDefault(): void
     {
-        $icon = (new IconSet())->comboboxCaret;
+        $icon = new IconSet()->comboboxCaret;
 
         self::assertInstanceOf(
             Svg::class,
@@ -131,7 +131,7 @@ final class IconSetTest extends TestCase
 
     public function testRenderMenuItemCheckDefault(): void
     {
-        $icon = (new IconSet())->menuItemCheck;
+        $icon = new IconSet()->menuItemCheck;
 
         self::assertInstanceOf(
             Svg::class,

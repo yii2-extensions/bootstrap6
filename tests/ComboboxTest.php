@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace yii2\extensions\bootstrap6\tests;
 
 use PHPUnit\Framework\Attributes\Group;
-use UIAwesome\Html\Svg\{Path, Svg};
+use uiawesome\html\svg\{Path, Svg};
 use Yii;
 use yii\base\InvalidConfigException;
 use yii2\extensions\bootstrap6\asset\BootstrapPluginAsset;
@@ -87,8 +87,8 @@ final class ComboboxTest extends TestCase
         Yii::$container->set(
             IconSet::class,
             [
-                'comboboxCaret' => Svg::tag()->class('my-caret')->html(Path::tag()->d('m0 0')),
-                'menuItemCheck' => Svg::tag()->class('my-check')->html(Path::tag()->d('m1 1')),
+                'comboboxCaret' => Svg::tag()->class('my-caret')->content(Path::tag()->d('m0 0')),
+                'menuItemCheck' => Svg::tag()->class('my-check')->content(Path::tag()->d('m1 1')),
             ],
         );
 
@@ -180,9 +180,9 @@ final class ComboboxTest extends TestCase
                 [
                     'name' => 'option',
                     'items' => ['1' => 'One'],
-                    'caretIcon' => Svg::tag()->class('my-caret')->html(Path::tag()->d('m0 0')),
+                    'caretIcon' => Svg::tag()->class('my-caret')->content(Path::tag()->d('m0 0')),
                     'check' => true,
-                    'checkIcon' => Svg::tag()->class('my-check')->html(Path::tag()->d('m1 1')),
+                    'checkIcon' => Svg::tag()->class('my-check')->content(Path::tag()->d('m1 1')),
                 ],
             ),
             'Instance icons must take precedence and receive the structural classes.',
@@ -265,6 +265,35 @@ final class ComboboxTest extends TestCase
                 ],
             ),
             'Empty hidden input must be disabled and bound to the form.',
+        );
+    }
+
+    public function testRenderMultipleUsesItemOrderEvenForAnEmptyLabel(): void
+    {
+        $this->mockWebApplication();
+
+        self::assertSameHtml(
+            <<<HTML
+            <input type="hidden" id="w0-empty" name="codes" value="">
+            <button type="button" id="w0" class="form-control combobox-toggle" data-bs-toggle="combobox" data-bs-name="codes[]" data-bs-placeholder="Choose" data-bs-multiple="true"><span class="combobox-value"></span>
+            <i></i></button>
+            <div class="menu">
+            <button type="button" class="menu-item" data-bs-value="01">Padded</button>
+            <button type="button" class="menu-item selected" data-bs-value="0" aria-selected="true"></button>
+            <button type="button" class="menu-item selected" data-bs-value="1" aria-selected="true">One</button>
+            </div>
+            HTML,
+            Combobox::widget(
+                [
+                    'name' => 'codes',
+                    'items' => ['01' => 'Padded', 0 => '', 1 => 'One'],
+                    'value' => [1, '0'],
+                    'multiple' => true,
+                    'placeholder' => 'Choose',
+                    'caretIcon' => '<i></i>',
+                ],
+            ),
+            'The first matching key must win even when its label is empty.',
         );
     }
 

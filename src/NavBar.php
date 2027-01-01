@@ -205,19 +205,29 @@ class NavBar extends Widget
      */
     protected function renderDrawerBegin(): string
     {
-        /** @var array<string, mixed> $drawer */
+        /**
+         * @var array<string, mixed> $drawer
+         */
         $drawer = $this->drawerOptions;
 
-        /** @var array<array-key, mixed> $options */
+        /**
+         * @var array<array-key, mixed> $options
+         */
         $options = $drawer['options'] ?? [];
 
-        /** @var array<array-key, mixed> $bodyOptions */
+        /**
+         * @var array<array-key, mixed> $bodyOptions
+         */
         $bodyOptions = $drawer['bodyOptions'] ?? [];
 
-        /** @var DrawerPlacement|string $placement */
+        /**
+         * @var DrawerPlacement|string $placement
+         */
         $placement = $drawer['placement'] ?? DrawerPlacement::END;
 
-        /** @var string $title */
+        /**
+         * @var string $title
+         */
         $title = $drawer['title'] ?? Yii::t(Bootstrap::TRANSLATION_CATEGORY, 'Menu');
         $id = $this->drawerId();
 
@@ -278,16 +288,24 @@ class NavBar extends Widget
      */
     private function drawerId(): string
     {
-        /** @var array<string, mixed> $drawer */
+        /**
+         * @var array<string, mixed> $drawer
+         */
         $drawer = $this->drawerOptions;
 
-        /** @var array<array-key, mixed> $options */
+        /**
+         * @var array<array-key, mixed> $options
+         */
         $options = $drawer['options'] ?? [];
 
-        /** @var string $widgetId */
+        /**
+         * @var string $widgetId
+         */
         $widgetId = ArrayHelper::getValue($this->options, 'id');
 
-        /** @var string */
+        /**
+         * @var string
+         */
         return $options['id'] ?? "{$widgetId}-drawer";
     }
 
@@ -302,7 +320,9 @@ class NavBar extends Widget
     {
         $options = $this->options;
 
-        /** @var string $tag */
+        /**
+         * @var string $tag
+         */
         $tag = ArrayHelper::remove($options, 'tag', 'nav');
         $this->tag = $tag;
 

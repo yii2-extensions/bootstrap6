@@ -35,6 +35,9 @@ composer rector-check
 
 ## Coding standards (ECS)
 
+ECS uses PER Coding Style and the PHP 8.4 rules from `php-forge/coding-standard`. StyleCI uses the `recommended` preset
+with project overrides.
+
 Check coding standards without modifying files.
 
 ```bash
@@ -51,7 +54,11 @@ composer ecs
 
 Verify that runtime dependencies are correctly declared in `composer.json`.
 
+CI installs Composer Require Checker as a tool. Its parser requirement can conflict with the other development tools, so
+the package does not require it; install it once to run the check locally:
+
 ```bash
+composer global require maglnet/composer-require-checker
 composer check-dependencies
 ```
 

@@ -64,16 +64,26 @@ final readonly class NavItem
     {
         $label = self::textValue($config, 'label', Message::ITEM_LABEL_REQUIRED);
 
-        /** @var array<array-key, mixed>|string|null $url */
+        /**
+         * @var array<array-key, mixed>|string|null $url
+         */
         $url = array_key_exists('url', $config) ? $config['url'] : '#';
-        /** @var array<array-key, mixed>|string $items */
+        /**
+         * @var array<array-key, mixed>|string $items
+         */
         $items = $config['items'] ?? [];
         $items = self::normalize($items);
-        /** @var array<array-key, mixed> $options */
+        /**
+         * @var array<array-key, mixed> $options
+         */
         $options = $config['options'] ?? [];
-        /** @var array<array-key, mixed> $linkOptions */
+        /**
+         * @var array<array-key, mixed> $linkOptions
+         */
         $linkOptions = $config['linkOptions'] ?? [];
-        /** @var array<array-key, mixed> $menuOptions */
+        /**
+         * @var array<array-key, mixed> $menuOptions
+         */
         $menuOptions = $config['menuOptions'] ?? [];
 
         return new self(
@@ -266,7 +276,9 @@ final readonly class NavItem
             }
         }
 
-        /** @var array<array-key, MenuItem|string> $items */
+        /**
+         * @var array<array-key, MenuItem|string> $items
+         */
         return $items;
     }
 }

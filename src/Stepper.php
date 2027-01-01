@@ -11,7 +11,7 @@ use yii2\extensions\bootstrap6\enum\Breakpoint;
 use yii2\extensions\bootstrap6\exception\Message;
 use yii2\extensions\bootstrap6\item\StepItem;
 
-use function array_filter;
+use function array_any;
 use function array_map;
 use function implode;
 use function is_bool;
@@ -94,7 +94,8 @@ class Stepper extends Widget
         BootstrapAsset::register($this->getView());
 
         $options = $this->options;
-        $links = array_filter($this->steps, static fn(StepItem $item): bool => $item->url !== null) !== [];
+
+        $links = array_any($this->steps, static fn(StepItem $item): bool => $item->url !== null);
         $breakpoint = is_bool($this->horizontal)
             ? null
             : Html::enumValue(Breakpoint::class, $this->horizontal, 'horizontal');

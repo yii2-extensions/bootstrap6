@@ -201,14 +201,14 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     {
         parent::setUp();
 
-        (new ReflectionClass(Widget::class))->setStaticPropertyValue('counter', 0);
+        new ReflectionClass(Widget::class)->setStaticPropertyValue('counter', 0);
 
         BaseHtml::$counter = 0;
     }
 
     protected function tearDown(): void
     {
-        (new ReflectionClass(Yii::class))->setStaticPropertyValue('app', null);
+        new ReflectionClass(Yii::class)->setStaticPropertyValue('app', null);
 
         Yii::$container = new Container();
 

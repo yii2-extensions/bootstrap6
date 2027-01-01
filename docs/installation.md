@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- PHP 8.3 or later.
+- PHP 8.4 or later.
 - Composer 2.10.2 or later.
 - Yii2 `2.0.56` or later, or the Yii2 `22.x` development line.
 - [`php-forge/foxy`](https://github.com/php-forge/foxy) `^0.4`, using its native manager with PHP `ext-zlib` to install
@@ -47,7 +47,7 @@ Authorize Foxy and install the extension:
 
 ```bash
 composer config allow-plugins.php-forge/foxy true
-composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.2
+composer require php-forge/foxy:^0.4 yii2-extensions/bootstrap6:^0.3
 ```
 
 Foxy merges the extension's frontend requirements into the Composer project's `package.json`, downloads the published

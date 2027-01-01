@@ -9,6 +9,7 @@ use yii\helpers\ArrayHelper;
 use yii2\extensions\bootstrap6\enum\NavStyle;
 use yii2\extensions\bootstrap6\item\{MenuItem, TabItem};
 
+use function array_any;
 use function implode;
 use function in_array;
 use function is_array;
@@ -137,7 +138,7 @@ class Tabs extends Widget
 
         $items = $this->normalizeItems();
 
-        if ($this->hasActiveTab($items) === false) {
+        if (!array_any($items, self::isActiveTab(...))) {
             $items = $this->activateFirstTab($items);
         }
 
@@ -229,25 +230,13 @@ class Tabs extends Widget
     }
 
     /**
-     * Returns whether any visible item, including menu items, is explicitly active.
-     *
-     * @param array<array-key, MenuItem|string|TabItem> $items Tab items.
-     *
-     * @return bool Whether a visible item or one of its visible descendants is explicitly active.
+     * Returns whether a visible item or one of its visible descendants is explicitly active.
      */
-    private function hasActiveTab(array $items): bool
+    private static function isActiveTab(MenuItem|string|TabItem $item): bool
     {
-        foreach ($items as $item) {
-            if (is_string($item) || $item->visible === false) {
-                continue;
-            }
-
-            if ($item->active === true || $this->hasActiveTab($item->items)) {
-                return true;
-            }
-        }
-
-        return false;
+        return !is_string($item)
+            && $item->visible
+            && ($item->active === true || array_any($item->items, self::isActiveTab(...)));
     }
 
     /**
@@ -281,7 +270,7 @@ class Tabs extends Widget
 
         foreach ($items as $m => $child) {
             if (!$child instanceof TabItem) {
-                $active = $active || $this->hasActiveTab([$child]);
+                $active = $active || self::isActiveTab($child);
                 $menuItems[] = $child;
 
                 continue;
@@ -435,14 +424,20 @@ class Tabs extends Widget
      */
     private function renderPane(TabItem $item, array $linkOptions, string $tabSuffix, string $paneSuffix): array
     {
-        /** @var string $id */
+        /**
+         * @var string $id
+         */
         $id = ArrayHelper::getValue($this->options, 'id');
         $options = [...$this->itemOptions, ...$item->options];
 
-        /** @var string $paneId */
+        /**
+         * @var string $paneId
+         */
         $paneId = $options['id'] ?? $id . $paneSuffix;
 
-        /** @var string $tabId */
+        /**
+         * @var string $tabId
+         */
         $tabId = $linkOptions['id'] ?? $id . $tabSuffix;
         $active = $item->active === true;
 
@@ -460,7 +455,9 @@ class Tabs extends Widget
         }
 
         if ($this->renderTabContent) {
-            /** @var string $tag */
+            /**
+             * @var string $tag
+             */
             $tag = ArrayHelper::remove($options, 'tag', 'div');
 
             $options['id'] = $paneId;

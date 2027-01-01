@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace yii2\extensions\bootstrap6;
 
 use Stringable;
-use UIAwesome\Html\Helper\Enum;
+use uiawesome\html\helper\Enum;
 use UnitEnum;
 use yii\base\InvalidArgumentException;
 use yii\helpers\Json;
@@ -184,7 +184,9 @@ trait BootstrapWidgetTrait
      */
     private function widgetId(): string
     {
-        /** @var string */
+        /**
+         * @var string
+         */
         return $this->options['id'];
     }
 }

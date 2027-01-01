@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace yii2\extensions\bootstrap6;
 
 use Stringable;
-use UIAwesome\Html\Svg\{Path, Svg};
-use UIAwesome\Html\Svg\Values\{StrokeLineCap, StrokeLineJoin};
+use uiawesome\html\svg\{Path, Svg};
+use uiawesome\html\svg\values\{StrokeLineCap, StrokeLineJoin};
 use yii\base\BaseObject;
 
 /**
@@ -46,14 +46,14 @@ final class IconSet extends BaseObject
             ->stroke('currentColor')
             ->strokeLineCap(StrokeLineCap::ROUND)
             ->strokeLineJoin(StrokeLineJoin::ROUND)
-            ->html(Path::tag()->d('m2 5 6 6 6-6'));
+            ->content(Path::tag()->d('m2 5 6 6 6-6'));
         $this->comboboxCaret = Svg::tag()
             ->width(10)
             ->height(16)
             ->viewBox('0 0 10 16')
             ->fill('none')
             ->xmlns('http://www.w3.org/2000/svg')
-            ->html(
+            ->content(
                 Path::tag()
                     ->d(
                         'M0.46967 5.46967C0.762563 5.17678 1.23744 5.17678 1.53033 5.46967L5 8.93934L8.46967 '
@@ -73,7 +73,7 @@ final class IconSet extends BaseObject
             ->strokeLineJoin(StrokeLineJoin::ROUND)
             ->strokeWidth(2)
             ->viewBox('0 0 16 16')
-            ->html(Path::tag()->d('m2 7 4 5 8-8'));
+            ->content(Path::tag()->d('m2 7 4 5 8-8'));
 
         parent::__construct($config);
     }

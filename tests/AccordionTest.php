@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace yii2\extensions\bootstrap6\tests;
 
 use PHPUnit\Framework\Attributes\Group;
-use UIAwesome\Html\Svg\{Path, Svg};
+use uiawesome\html\svg\{Path, Svg};
 use Yii;
 use yii\base\InvalidConfigException;
 use yii2\extensions\bootstrap6\{Accordion, IconSet};
@@ -182,7 +182,7 @@ final class AccordionTest extends TestCase
 
         Yii::$container->set(
             IconSet::class,
-            ['accordionChevron' => Svg::tag()->class('my-icon')->html(Path::tag()->d('m0 0'))],
+            ['accordionChevron' => Svg::tag()->class('my-icon')->content(Path::tag()->d('m0 0'))],
         );
 
         self::assertSameHtml(
@@ -241,7 +241,7 @@ final class AccordionTest extends TestCase
             HTML,
             Accordion::widget(
                 [
-                    'icon' => Svg::tag()->class('my-icon')->html(Path::tag()->d('m0 0')),
+                    'icon' => Svg::tag()->class('my-icon')->content(Path::tag()->d('m0 0')),
                     'items' => ['Item' => 'Body'],
                 ],
             ),
